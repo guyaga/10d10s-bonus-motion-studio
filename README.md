@@ -14,7 +14,7 @@
 </div>
 
 ```
-Install the motion-studio skill from https://github.com/guyaga/10d10s-bonus-motion-studio into ~/.claude/skills/motion-studio and run `npm install --prefix ~/.claude/skills/motion-studio/scripts` to install the renderer. Once installed, test it by running: use the motion-studio skill to make a 10-second 9:16 manga-ink test with the template's placeholder art and synthesized sound only (no API keys), save to ./motion-test/
+Install the motion-studio skill from https://github.com/guyaga/10d10s-bonus-motion-studio into ~/.claude/skills/motion-studio then run `npm install` inside ~/.claude/skills/motion-studio/scripts (cd into that folder first; do not use --prefix) to install the renderer. Once installed, test it by running: use the motion-studio skill to make a 10-second 9:16 manga-ink test with the template's placeholder art and synthesized sound only (no API keys), save to ./motion-test/
 ```
 
 <div dir="rtl">
