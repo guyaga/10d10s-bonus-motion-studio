@@ -1,0 +1,41 @@
+{
+ "_doc": "Single source of truth for picture AND sound (see TEMPLATE.md). Times in seconds. w/h set the frame (1920x1080 or 1080x1920); layout presets and safe zones follow. scenes[]: in/out, kf (keyframe path), placeholder (figure|eyes|storm|burst|crowd|final|none), clip (+clipFrom, clipUse), bg, feather, tone:false, cam=[kind, scaleFrom, scaleTo, [x%,y%]from, [x%,y%]to], tin (transition INTO the scene: cut|slice|diag|splat|halftone|zoom|burst|white|black|through), pre, speed{}, particles{kind:paper|ember|dust,count}, titles[] {text,t0,t1,size,scheme:ink|red|cream|clear|plain,anim:slam|impact|slow|reveal|split,pos:top|upper|center|lower|bottom|left|right|topleft|topright,css}, overlays[] {html or component, size, css, t0, t1, anim, exit}. ev[] {t,type,gain,shake,neg} feeds the mixer. vo[] {file,t0,gain_db,words?}. music {file, db, style, sections[{name,from,to,style}]} is read by BOTH eleven.mjs and mix.mjs. silence [[from,to]]. mix {musicDb, duck, sfxDb}.",
+ "fps": 30, "w": 1920, "h": 1080, "total": 12,
+ "palette": { "red": "#B31317", "ink": "#0C0B0B", "cream": "#F1ECE3" },
+ "scenes": [
+  { "id": "S01", "in": 0, "out": 3.4, "kf": "kf/S01.png", "placeholder": "storm", "clip": null,
+    "cam": ["push", 1.0, 1.1, [0, 0], [-2, 0]], "tin": "cut",
+    "speed": { "cx": 1250, "cy": 520, "seed": 2, "count": 50, "inner": 650, "color": "rgba(12,11,11,.22)" },
+    "titles": [ { "text": "כל יום משהו חדש.", "t0": 0.35, "t1": 1.7, "size": 170, "scheme": "ink", "anim": "slam", "pos": "left" },
+                { "text": "מי מספיק?", "t0": 1.8, "t1": 3.3, "size": 250, "scheme": "red", "anim": "impact", "pos": "left", "css": "top:520px" } ] },
+  { "id": "S02", "in": 3.4, "out": 5.9, "kf": "kf/S02.png", "placeholder": "eyes",
+    "cam": ["push", 1.25, 1.45, [2, 0], [0, 0]], "tin": "zoom",
+    "titles": [ { "text": "EVERY FRAME", "t0": 3.7, "t1": 5.8, "size": 150, "scheme": "clear", "anim": "reveal", "pos": "bottom" } ] },
+  { "id": "S03", "in": 5.9, "out": 8.8, "kf": "kf/S03.png", "placeholder": "figure",
+    "cam": ["pull", 1.16, 1.02, [-3, 0], [0, 0]], "tin": "slice", "particles": { "kind": "paper", "count": 26 },
+    "speed": { "cx": 1230, "cy": 470, "seed": 7, "count": 90, "inner": 420, "color": "rgba(12,11,11,.45)" },
+    "titles": [ { "text": "בספרטה", "t0": 6.25, "t1": 8.7, "size": 230, "scheme": "ink", "anim": "split", "pos": "left" },
+                { "text": "עושים סדר.", "t0": 6.9, "t1": 8.7, "size": 150, "scheme": "red", "anim": "slam", "pos": "left", "css": "top:560px" } ],
+    "overlays": [ { "component": "clock", "from": 9, "ticks": [7.6, 8.0, 8.4], "size": 90, "css": "left:110px;top:800px", "t0": 7.2, "anim": "slide" } ] },
+  { "id": "S04", "in": 8.8, "out": 12, "kf": "kf/S04.png", "placeholder": "final",
+    "cam": ["pull", 1.12, 1.0, [0, 3], [0, 0]], "tin": "white", "pre": 0.3,
+    "titles": [ { "text": "ספרטה.", "t0": 9.25, "t1": 11.9, "size": 400, "scheme": "plain", "anim": "impact", "pos": "left", "css": "top:150px" },
+                { "text": "האימון לשדה הקרב.", "t0": 9.9, "t1": 11.9, "size": 96, "scheme": "red", "anim": "slam", "pos": "left", "css": "top:620px" } ],
+    "overlays": [ { "component": "url", "text": "guyaga.club", "size": 48, "css": "left:120px;top:830px", "t0": 10.6, "anim": "rise" } ] }
+ ],
+ "ev": [
+  { "t": 0.0, "type": "storm_bed", "gain": 0.5 },
+  { "t": 3.4, "type": "impact", "shake": 12 },
+  { "t": 5.9, "type": "whoosh", "gain": 0.6 },
+  { "t": 6.2, "type": "blade", "shake": 16, "neg": true },
+  { "t": 8.55, "type": "riser", "gain": 0.5 },
+  { "t": 8.8, "type": "taiko", "shake": 18, "neg": true },
+  { "t": 10.6, "type": "tick", "gain": 0.5 }
+ ],
+ "vo": [],
+ "silence": [[8.3, 8.8]],
+ "music": { "file": "audio/music.mp3", "db": -10, "style": "epic cinematic anime trailer score, Japanese taiko drums, orchestral, instrumental, powerful low end",
+   "sections": [ { "name": "noise", "from": 0, "to": 5.9, "style": "tense pulsing strings, ticking percussion" },
+                 { "name": "cut", "from": 5.9, "to": 12, "style": "taiko drums, big brass hits, heroic" } ] },
+ "mix": { "musicDb": -10, "duck": 0.36, "sfxDb": -4 }
+}

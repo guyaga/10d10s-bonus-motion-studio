@@ -1,0 +1,92 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>talking-head · motion-studio template</title>
+<!-- ============================================================================
+  TALKING-HEAD OVERLAY TEMPLATE  (proven in lab test T2, 7/10)
+  Your recording (already cut) + frosted-glass cards that enter ON the spoken word + word-by-word captions,
+  all kept out of the face box.  Pipeline (all in <skill>/scripts/footage/):
+    1. transcribe.py raw.mp4 > tx.json            (faster-whisper word timings; beats Gemini on timing)
+    2. cut.mjs raw.mp4 --words tx.json            -> cut.mp4 (all-intra, seeks cleanly), cut.wav, edl.json (words remapped)
+    3. set edl.json "face" (head box in px) and "cards" (which word triggers which card)
+    4. verify.mjs index.html                      -> fails if any card/caption touches the face box
+    5. render.mjs index.html  then  mux.mjs out/video.mp4 cut.wav final.mp4
+  With no cut.mp4 present, a placeholder presenter is drawn so the template still renders.
+============================================================================= -->
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=block" rel="stylesheet">
+<style>
+  /* ---------- CONFIG: palette ---------- */
+  :root { --acc:#E8423F; --acc2:#FFB547; --edge:rgba(255,255,255,.26); }
+  * { box-sizing:border-box; margin:0; }
+  html,body { width:1920px; height:1080px; overflow:hidden; background:#000; font-family:Heebo, sans-serif; color:#fff; }
+  video, #ph { position:absolute; inset:0; width:1920px; height:1080px; object-fit:cover; }
+  .card { position:absolute; width:560px; padding:30px 34px; border-radius:30px; opacity:0; top:150px;
+    background:linear-gradient(145deg, rgba(255,255,255,.18), rgba(255,255,255,.05) 55%, rgba(255,255,255,.08));
+    backdrop-filter:blur(26px) saturate(170%); -webkit-backdrop-filter:blur(26px) saturate(170%);
+    border:1px solid var(--edge); box-shadow:0 30px 80px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.35); }
+  .card.L { left:70px; } .card.R { right:70px; }
+  .eyebrow { font:600 22px 'JetBrains Mono'; letter-spacing:.16em; color:rgba(255,255,255,.72); text-transform:uppercase; }
+  .big { font:800 76px Heebo; letter-spacing:-.02em; line-height:1; margin-top:12px; }
+  .sub { font:500 30px Heebo; color:rgba(255,255,255,.8); margin-top:12px; }
+  .bar { height:8px; border-radius:4px; background:var(--acc2); margin-top:18px; transform-origin:0 50%; }
+  #cap { position:absolute; left:0; right:0; top:930px; display:flex; justify-content:center; gap:20px; font:800 60px Heebo; letter-spacing:-.01em; }
+  #cap span { position:relative; opacity:0; text-shadow:0 4px 24px rgba(0,0,0,.6); }
+  #cap span.hot::after { content:''; position:absolute; left:-8px; right:-8px; bottom:-6px; height:8px; border-radius:4px; background:var(--acc2); transform-origin:left; transform:scaleX(var(--u,0)); }
+</style></head>
+<body>
+<canvas id="ph" width="1920" height="1080"></canvas>
+<div id="cards"></div>
+<div id="cap"></div>
+<script src="lib/motion.js"></script>
+<script>
+(async () => {
+const E = await (await fetch("edl.json")).json();
+const { clamp, ease: X } = SM, $ = (id) => document.getElementById(id), W = E.words;
+const hot = new Set((E.hot || []).map((h) => h.toLowerCase()));
+const clean = (w) => w.replace(/[.,!?;:]/g, "");
+const wordTime = (spec) => typeof spec === "number" ? spec : (W.find((w) => clean(w.w).toLowerCase() === String(spec).toLowerCase()) || { start: 0 }).start;
+
+// footage or placeholder presenter
+let v = null;
+try { const r = await fetch(E.video || "cut.mp4", { method: "HEAD" }); if (r.ok) { v = document.createElement("video"); v.src = E.video || "cut.mp4"; v.muted = true; v.preload = "auto"; document.body.insertBefore(v, $("cards")); } } catch {}
+if (!v) {
+  const x = $("ph").getContext("2d"), [hx0, hy0, hx1, hy1] = E.face.head, cx = (hx0 + hx1) / 2, hw = hx1 - hx0;
+  const g = x.createLinearGradient(0, 0, 0, 1080); g.addColorStop(0, "#3a2b24"); g.addColorStop(1, "#15100d"); x.fillStyle = g; x.fillRect(0, 0, 1920, 1080);
+  x.fillStyle = "#2a1f1a"; x.beginPath(); x.ellipse(cx, hy1 + 420, hw * 1.05, 460, 0, 0, 7); x.fill();
+  x.fillStyle = "#6b4e3f"; x.beginPath(); x.ellipse(cx, (hy0 + hy1) / 2 + 20, hw * 0.36, (hy1 - hy0) * 0.42, 0, 0, 7); x.fill();
+  x.strokeStyle = "rgba(255,181,71,.6)"; x.setLineDash([14, 10]); x.lineWidth = 3; x.strokeRect(hx0, hy0, hx1 - hx0, hy1 - hy0);
+  x.fillStyle = "rgba(255,255,255,.5)"; x.font = "600 22px 'JetBrains Mono'"; x.fillText("PLACEHOLDER FOOTAGE · face box", hx0, hy0 - 12);
+}
+
+// cards from edl.cards: {at: word|seconds, until: word|seconds, side: "L"|"R", eyebrow, big, sub}
+const cards = (E.cards || []).map((c) => {
+  const el = document.createElement("div"); el.className = `card ${c.side || "L"}`; el.dataset.avoid = "";
+  el.innerHTML = `<div class="eyebrow">${c.eyebrow || ""}</div><div class="big">${c.big || ""}</div>${c.sub ? `<div class="sub">${c.sub}</div>` : ""}<div class="bar"></div>`;
+  if (c.top != null) el.style.top = c.top + "px";
+  $("cards").appendChild(el);
+  return { el, bar: el.querySelector(".bar"), tin: wordTime(c.at) - 0.12, tout: c.until != null ? wordTime(c.until) : E.dur + 1, dir: c.side === "R" ? 1 : -1 };
+});
+function card(o, t) {
+  const a = X.outExpo(clamp((t - o.tin) / 0.5)), b = X.inCubic(clamp((t - o.tout) / 0.28)), vis = a * (1 - b);
+  o.el.style.opacity = vis; o.el.style.transform = `translateX(${o.dir * ((1 - a) * 70 + b * 40)}px) scale(${0.92 + 0.08 * X.outBack(clamp((t - o.tin) / 0.55))})`;
+  o.el.style.filter = `blur(${(1 - a) * 12 + b * 6}px)`; o.bar.style.transform = `scaleX(${X.outExpo(clamp((t - o.tin - 0.15) / 0.6))})`;
+}
+
+// captions: phrases break on punctuation, pauses > 0.3 s, or maxWords
+const PH = []; let cur = [];
+W.forEach((w, i) => { cur.push(i); const next = W[i + 1]; if (!next || /[.!?,]$/.test(w.w) || next.start - w.end > 0.3 || cur.length >= (E.captionMaxWords || 5)) { PH.push(cur); cur = []; } });
+function captions(t) {
+  const pi = PH.findIndex((p, k) => t >= W[p[0]].start - 0.1 && (k === PH.length - 1 || t < W[PH[k + 1][0]].start - 0.1));
+  const cap = $("cap");
+  if (cap.dataset.p != pi) { cap.dataset.p = pi; cap.innerHTML = ""; if (pi >= 0) for (const i of PH[pi]) { const s = document.createElement("span"); s.textContent = clean(W[i].w); s.dataset.i = i; if (hot.has(clean(W[i].w).toLowerCase())) s.className = "hot"; cap.appendChild(s); } }
+  for (const s of cap.children) { const w = W[+s.dataset.i], p = X.outExpo(clamp((t - w.start + 0.04) / 0.22)), act = t >= w.start && t < w.end + 0.08;
+    s.style.opacity = p; s.style.transform = `translateY(${(1 - p) * 18}px) scale(${act && s.className ? 1.04 : 1})`;
+    s.style.color = act ? "#fff" : `rgba(255,255,255,${p > 0.99 ? 0.88 : 0.6})`; s.style.setProperty("--u", X.outExpo(clamp((t - w.start) / 0.25))); }
+}
+
+window.FACE = E.face.head;  // verify.mjs reads this
+await SM.film({
+  dur: E.dur, fonts: ["800 60px Heebo", "600 20px 'JetBrains Mono'"],
+  setup: () => v && new Promise((r) => { if (v.readyState >= 2) return r(); v.onloadeddata = r; v.onerror = r; }),
+  render: async (t) => { if (v) await SM.seekVideo(v, t + 0.001); cards.forEach((c) => card(c, t)); captions(t); },
+});
+})();
+</script></body></html>

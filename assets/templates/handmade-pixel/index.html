@@ -1,0 +1,222 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>handmade-pixel · motion-studio template</title>
+<!-- ============================================================================
+  HANDMADE-PIXEL TEMPLATE  (proven in lab test T3, 6.5/10)
+  "Written, not generated": zero image assets. World 1 = pixel art on a 320x180 canvas scaled up with
+  nearest-neighbour, stepped at 12 fps, with a hit-stop freeze on impact. A code-drawn pencil scribbles a
+  jagged seam and wipes into World 2 = pencil line-boil on generated paper (strokes re-jittered 12x/s from a
+  seeded RNG). Pip is an original robot rigged with squash & stretch, anticipation and a spring antenna.
+  Every beat time lives in TL below; scripts/audio can synthesize the whole soundtrack from the same numbers.
+  Known weak spots (T3 critique): World 2 is sparse and the camera never moves. Add a push/parallax.
+============================================================================= -->
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=block" rel="stylesheet">
+<style>html,body{margin:0;background:#111;overflow:hidden}canvas{display:block}</style>
+</head><body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib/motion.js"></script>
+<script>
+/* ---------------- CONFIG: every beat, in seconds ---------------- */
+const TL = window.TL = {
+  "titleText": "Written, not generated.", "titleAccent": 7, "subText": "every frame & every sound = code", "world2Label": "world 2 · pencil",
+  "dur": 10,
+  "wipe": [4.2, 5.2],
+  "hitstop": [2.2, 2.45],
+  "coin": 2.45,
+  "jumps": [0.8, 1.95, 3.4, 5.8, 7.2],
+  "lands": [1.35, 2.75, 3.9, 6.5, 7.6],
+  "antic": [[0.6, 0.8], [1.8, 1.95], [3.25, 3.4], [5.55, 5.8], [7.05, 7.2]],
+  "title": 7.4,
+  "sub": 8.7,
+  "chime": 9.3,
+  "blinks": [1.6, 4.45, 8.3, 9.5]
+}
+
+// "Pip" — original character. Every pixel below is drawn from code; no image assets.
+const W = 1920, H = 1080, GROUND = 900, PX = 6;
+const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+const pxc = document.createElement("canvas"); pxc.width = 320; pxc.height = 180;
+const p = pxc.getContext("2d");
+
+// ---------- math ----------
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, k) => a + (b - a) * k;
+const eio = (k) => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+const eo = (k) => 1 - Math.pow(1 - k, 3);
+function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const hash = (a, b) => (Math.imul(a, 73856093) ^ Math.imul(b, 19349663)) >>> 0;
+
+// ---------- Pip motion (shared by both worlds) ----------
+const XK = [[0,240],[0.6,330],[0.8,330],[1.35,560],[1.55,560],[1.95,720],[2.2,780],[2.45,780],[2.75,800],[2.9,800],[3.4,960],[5.8,960],[6.5,1300],[10,1300]];
+function pipX(t) { for (let i = 1; i < XK.length; i++) if (t <= XK[i][0]) { const [t0,x0] = XK[i-1], [t1,x1] = XK[i]; return lerp(x0, x1, (t - t0) / (t1 - t0)); } return 1300; }
+const arc = (t, t0, t1, h) => (t > t0 && t < t1) ? (() => { const k = (t - t0) / (t1 - t0); return 4 * h * k * (1 - k); })() : 0;
+function pipLift(t) {
+  let y = arc(t, .8, 1.35, 180) + arc(t, 3.4, 3.9, 70) + arc(t, 5.8, 6.5, 220) + arc(t, 7.2, 7.6, 60);
+  if (t > 1.95 && t <= 2.2) y += 180 * eo((t - 1.95) / .25);
+  else if (t > 2.2 && t <= 2.45) y += 180;
+  else if (t > 2.45 && t < 2.75) { const k = (t - 2.45) / .3; y += 180 * (1 - k * k); }
+  const walking = (t < .6) || (t > 1.55 && t < 1.8) || (t > 2.9 && t < 3.25);
+  if (walking) y += Math.abs(Math.sin(t * Math.PI * 5)) * 10;
+  return y;
+}
+function pipSquash(t) {
+  let sy = 1;
+  for (const [a, b] of TL.antic) if (t >= a && t < b) sy = 1 - .3 * eio((t - a) / (b - a));
+  for (const j of TL.jumps) if (t >= j && t < j + .16) sy = lerp(1.3, 1, eo((t - j) / .16));
+  for (const l of TL.lands) if (t >= l && t < l + .35) { const u = t - l; sy = 1 - .32 * Math.exp(-11 * u) * Math.cos(26 * u); }
+  if (t >= 2.2 && t < 2.45) sy = .78;            // head-bonk squash, frozen by hit-stop
+  if (t > 4.0 && t < 5.5) sy *= 1 + .04 * Math.sin((t - 4) * 7); // breathing idle
+  return { sx: 1 / Math.sqrt(sy) * (sy < 1 ? 1.05 : 1), sy };
+}
+// Antenna: damped spring driven by body velocity (overlap / follow-through), integrated deterministically from 0.
+function antenna(t) {
+  let th = 0, v = 0, dt = 1 / 240;
+  for (let s = 0; s < t; s += dt) {
+    const vx = (pipX(s + dt) - pipX(s)) / dt, vy = (pipLift(s + dt) - pipLift(s)) / dt;
+    const target = clamp(-vx * .0016 + vy * .0004 * Math.sign(vx || 1), -.9, .9);
+    v += (-(90) * (th - target) - 7 * v) * dt; th += v * dt;
+  }
+  return th;
+}
+const blinking = (t) => TL.blinks.some((b) => t >= b && t < b + .12);
+function look(t) { if (t > 4.2 && t < 4.75) return [-1, 0]; if (t > 4.9 && t < 5.4) return [0, 1]; if (t > 6.6 && t < 7.1) return [-1, -.5]; return [1, 0]; }
+
+// ---------- WORLD 1: pixel art, 320x180, 12 fps steps, hit-stop ----------
+const FONT = { W:"10101101011011110101",O:"11110011001100111111".slice(0,15),R:"111101111110101",L:"100100100100111",D:"110101101101110",P:"111101111100100",I:"111010010010111",X:"101101010101101",E:"111100111100111",S:"111100111001111","0":"111101101101111","1":"010110010010111","·":"000000010000000"," ":"000000000000000" };
+FONT.W = "101101101111101"; FONT.O = "111101101101111";
+function ptext(str, x, y, col) { p.fillStyle = col; for (const ch of str) { const g = FONT[ch] || FONT[" "]; for (let i = 0; i < 15; i++) if (g[i] === "1") p.fillRect(x + i % 3, y + (i / 3 | 0), 1, 1); x += 4; } }
+const stars = (() => { const r = rng(7); return [...Array(40)].map(() => [r() * 320 | 0, r() * 80 | 0, r()]); })();
+const mtn = (() => { const r = rng(11); const a = []; let h = 40; for (let x = 0; x < 320; x += 4) { h = clamp(h + (r() - .5) * 14, 22, 60); a.push(h | 0); } return a; })();
+function drawPixelWorld(tw, rt = tw) {
+  p.imageSmoothingEnabled = false;
+  const bands = ["#14132b","#1d1a3d","#2a1f52","#3d2563","#5a2d6b","#80366a","#b24d5e","#e0784f"];
+  bands.forEach((c, i) => { p.fillStyle = c; p.fillRect(0, i * 14, 320, i === 7 ? 40 : 14); if (i) for (let x = (i % 2) * 2; x < 320; x += 4) { p.fillStyle = bands[i - 1]; p.fillRect(x, i * 14, 1, 1); } });
+  const f12 = Math.floor(tw * 12);
+  for (const [x, y, s] of stars) if ((f12 + (s * 10 | 0)) % 7) { p.fillStyle = s > .7 ? "#fff6c9" : "#9a8cd6"; p.fillRect(x, y, 1, 1); }
+  p.fillStyle = "#ffd27a"; p.fillRect(250, 78, 22, 3); p.fillRect(254, 75, 14, 3); p.fillRect(258, 73, 6, 2); // setting sun
+  mtn.forEach((h, i) => { p.fillStyle = "#2b1d45"; p.fillRect(i * 4, 150 - h, 4, h); p.fillStyle = "#3a2757"; p.fillRect(i * 4, 150 - h, 4, 2); });
+  // clouds drift in whole pixels
+  [[40, 30, 1], [180, 18, .6]].forEach(([cx, cy, sp]) => { const x = Math.round(cx + tw * 4 * sp) % 360 - 20; p.fillStyle = "#c46a86"; p.fillRect(x, cy + 3, 26, 4); p.fillRect(x + 5, cy, 14, 4); p.fillStyle = "#f19aa6"; p.fillRect(x + 6, cy, 12, 2); });
+  // ground
+  p.fillStyle = "#3fae5a"; p.fillRect(0, 150, 320, 3); p.fillStyle = "#6fe07a"; for (let x = 0; x < 320; x += 3) p.fillRect(x, 150, 1, 1);
+  p.fillStyle = "#6b3f2a"; p.fillRect(0, 153, 320, 27); p.fillStyle = "#4e2c1e"; for (let y = 156; y < 180; y += 5) for (let x = (y % 2) * 4; x < 320; x += 8) p.fillRect(x, y, 2, 1);
+  // crate (bumped after impact)
+  let bump = (tw >= 2.45 && tw < 2.62) ? -2 : 0; const flash = rt >= 2.2 && rt < 2.27; // flash 2 frames, then frozen crate
+  const cx = 122, cy = 91 + bump;
+  p.fillStyle = flash ? "#ffffff" : "#c9853e"; p.fillRect(cx, cy, 16, 16);
+  if (!flash) { p.fillStyle = "#8a5424"; p.fillRect(cx, cy, 16, 1); p.fillRect(cx, cy + 15, 16, 1); p.fillRect(cx, cy, 1, 16); p.fillRect(cx + 15, cy, 1, 16);
+    p.fillStyle = "#ffe066"; [[7,3],[6,4],[5,5],[6,6],[7,6],[8,6],[9,6],[8,7],[7,8],[6,9],[6,10]].forEach(([a, b]) => p.fillRect(cx + a, cy + b + 1, 1, 1)); } // bolt glyph
+  // hit-stop impact star (drawn only in the frozen frames)
+  if (tw >= 2.2 && tw < 2.45) { p.fillStyle = "#fff"; [[-6,0],[6,0],[0,-4],[-4,-3],[4,-3],[-8,2],[8,2]].forEach(([a, b]) => p.fillRect(130 + a, 108 + b, 2, 1)); }
+  // coin
+  if (tw >= 2.45 && tw < 2.9) { const k = (tw - 2.45) / .45, y = 89 - 30 * eo(k); const w = [6, 4, 2, 4][f12 % 4]; p.fillStyle = "#ffcc33"; p.fillRect(130 - w / 2 | 0, y | 0, w, 6); p.fillStyle = "#fff3a0"; p.fillRect(130 - w / 2 | 0, y | 0, 1, 6); }
+  if (tw >= 2.9 && tw < 3.1) { p.fillStyle = "#fff6c9"; const s = ((tw - 2.9) * 40) | 0; [[-s,0],[s,0],[0,-s],[0,s]].forEach(([a, b]) => p.fillRect(130 + a, 61 + b, 1, 1)); }
+  // HUD
+  ptext("WORLD 1 · PIXEL", 6, 6, "#fff6c9");
+  ptext("X" + (tw >= 2.9 ? "1" : "0"), 300, 6, "#ffcc33"); p.fillStyle = "#ffcc33"; p.fillRect(294, 6, 4, 5);
+  // Pip (pixel)
+  const x = pipX(tw) / PX, lift = pipLift(tw) / PX, { sx, sy } = pipSquash(tw), th = antenna(tw);
+  const bw = Math.round(16 * sx), bh = Math.round(13 * sy), bx = Math.round(x - bw / 2), by = Math.round(150 - lift - bh);
+  p.fillStyle = "rgba(20,10,30,.45)"; const sw = Math.max(4, Math.round(12 - lift / 5)); p.fillRect(Math.round(x - sw / 2), 150, sw, 1);
+  p.fillStyle = "#1f8f86"; p.fillRect(bx, by, bw, bh);
+  p.fillStyle = "#35d0bf"; p.fillRect(bx, by, bw, bh - 2); p.fillStyle = "#9ff5e8"; p.fillRect(bx + 1, by + 1, bw - 3, 1);
+  const [lx, ly] = look(tw); const ex = bx + Math.round(bw / 2 + lx * 2) - 1, ey = by + Math.round(bh * .35);
+  if (blinking(tw)) { p.fillStyle = "#0e2b2a"; p.fillRect(ex - 1, ey + 1, 4, 1); }
+  else { p.fillStyle = "#fff"; p.fillRect(ex - 1, ey, 5, 4); p.fillStyle = "#0e2b2a"; p.fillRect(ex + (lx > 0 ? 2 : 0), ey + (ly > 0 ? 2 : 1), 2, 2); }
+  const ax = bx + Math.round(bw / 2), tipx = ax + Math.round(Math.sin(th) * 6), tipy = by - Math.round(Math.cos(th) * 6);
+  p.fillStyle = "#0e2b2a"; for (let i = 1; i <= 5; i++) p.fillRect(Math.round(lerp(ax, tipx, i / 6)), Math.round(lerp(by, tipy, i / 6)), 1, 1);
+  p.fillStyle = "#ff5a5f"; p.fillRect(tipx - 1, tipy - 1, 2, 2);
+  if (lift < .5 && ((tw < .6) || (tw > 1.55 && tw < 1.8) || (tw > 2.9 && tw < 3.25))) { p.fillStyle = "#0e2b2a"; const ph = f12 % 2; p.fillRect(bx + 2 + ph, 150, 2, 1); p.fillRect(bx + bw - 4 - ph, 150, 2, 1); }
+}
+
+// ---------- WORLD 2: handmade, line boil at 12 fps ----------
+const paper = document.createElement("canvas"); paper.width = W; paper.height = H;
+(() => { const g = paper.getContext("2d"); g.fillStyle = "#f2ead8"; g.fillRect(0, 0, W, H); const r = rng(3);
+  for (let i = 0; i < 26000; i++) { g.fillStyle = r() > .5 ? "rgba(120,100,70,.06)" : "rgba(255,255,255,.18)"; g.fillRect(r() * W, r() * H, 1 + r() * 2, 1 + r() * 2); }
+  g.strokeStyle = "rgba(140,120,90,.07)"; for (let i = 0; i < 500; i++) { const x = r() * W, y = r() * H, a = r() * 6.3; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 14, y + Math.sin(a) * 14); g.stroke(); }
+  const v = g.createRadialGradient(W / 2, H / 2, 400, W / 2, H / 2, 1200); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(90,60,30,.22)"); g.fillStyle = v; g.fillRect(0, 0, W, H); })();
+let BF = 0; // boil frame index
+function boil(pts, id, amp = 2.6, width = 3.2, color = "#2a2622", close = false) {
+  for (let pass = 0; pass < 2; pass++) {
+    const r = rng(hash(id * 7 + pass, BF)); ctx.beginPath();
+    const q = pts.map(([x, y]) => [x + (r() - .5) * 2 * amp, y + (r() - .5) * 2 * amp]);
+    ctx.moveTo(q[0][0], q[0][1]);
+    for (let i = 1; i < q.length - 1; i++) ctx.quadraticCurveTo(q[i][0], q[i][1], (q[i][0] + q[i + 1][0]) / 2, (q[i][1] + q[i + 1][1]) / 2);
+    ctx.lineTo(q[q.length - 1][0], q[q.length - 1][1]); if (close) ctx.closePath();
+    ctx.strokeStyle = color; ctx.globalAlpha = pass ? .45 : .9; ctx.lineWidth = pass ? width * .6 : width; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+const circ = (cx, cy, r, n = 18, s = 1.08) => [...Array(n + 1)].map((_, i) => [cx + Math.cos(i / n * 6.283 * s) * r, cy + Math.sin(i / n * 6.283 * s) * r]);
+const groundPts = [...Array(33)].map((_, i) => { const x = -40 + i * 62; return [x, GROUND + 22 * Math.sin(x / 260) * (Math.abs(x - 1130) > 420 ? 1 : 0)]; });
+function drawPaperWorld(t) {
+  BF = Math.floor(t * 12);
+  ctx.drawImage(paper, 0, 0);
+  // sun + rays
+  boil(circ(1600, 210, 70), 11, 3, 3.6, "#c8641e");
+  for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + t * .15; boil([[1600 + Math.cos(a) * 100, 210 + Math.sin(a) * 100], [1600 + Math.cos(a) * 140, 210 + Math.sin(a) * 140]], 20 + i, 2.5, 3.2, "#c8641e"); }
+  // clouds
+  [[380, 230], [900, 150]].forEach(([cx, cy], k) => { const x = cx + t * 8; boil([[x - 90, cy + 20], [x - 70, cy - 10], [x - 30, cy - 30], [x + 20, cy - 25], [x + 60, cy - 5], [x + 90, cy + 20], [x - 90, cy + 20]], 40 + k, 2.4, 3); });
+  // hill + hatching
+  boil(groundPts, 60, 2.2, 4);
+  for (let i = 0; i < 40; i++) { const x = i * 50 - 20; boil([[x, GROUND + 40], [x + 40, GROUND + 130]], 70 + i, 2, 2.2, "rgba(42,38,34,.5)"); }
+  // grass tufts
+  [150, 420, 700, 1540, 1780].forEach((x, k) => boil([[x - 14, GROUND + 2], [x - 6, GROUND - 26], [x, GROUND], [x + 8, GROUND - 30], [x + 14, GROUND + 2]], 120 + k, 2, 3, "#3d7a3a"));
+  // label
+  ctx.font = "700 44px Caveat"; ctx.fillStyle = "#2a2622"; const r = rng(hash(900, BF)); ctx.globalAlpha = 1 - clamp((t - TL.title + .4) / .4);
+  ctx.save(); ctx.translate(60 + (r() - .5) * 2, 82 + (r() - .5) * 2); ctx.rotate(-.02); ctx.fillText(TL.world2Label, 0, 0); ctx.restore(); ctx.globalAlpha = 1;
+  drawPaperPip(t);
+  // title
+  if (t >= TL.title) {
+    const s = TL.titleText; ctx.font = "700 150px Caveat"; ctx.textBaseline = "alphabetic";
+    let x = 960 - ctx.measureText(s).width / 2; const n = Math.floor((t - TL.title) / .055);
+    [...s].forEach((ch, i) => { if (i > n) return; const r2 = rng(hash(500 + i, BF)); const pop = clamp((t - TL.title - i * .055) / .12);
+      ctx.save(); ctx.translate(x + (r2() - .5) * 3, 420 + (r2() - .5) * 3 + (1 - eo(pop)) * 20); ctx.rotate((r2() - .5) * .04); ctx.globalAlpha = pop; ctx.fillStyle = i < TL.titleAccent ? "#c8641e" : "#2a2622"; ctx.fillText(ch, 0, 0); ctx.restore(); x += ctx.measureText(ch).width; });
+    const u = clamp((t - TL.title - .9) / .5); if (u > 0) { const x0 = 560, x1 = lerp(560, 1360, eo(u)); boil([[x0, 450], [(x0 + x1) / 2, 462], [x1, 448]], 600, 2.5, 5, "#c8641e"); }
+  }
+  if (t >= TL.sub) { ctx.globalAlpha = clamp((t - TL.sub) / .3); ctx.font = "700 56px Caveat"; ctx.fillStyle = "#2a2622"; ctx.textAlign = "center"; ctx.fillText(TL.subText, 960, 540); ctx.textAlign = "left"; ctx.globalAlpha = 1; }
+}
+function drawPaperPip(t) {
+  const x = pipX(t), lift = pipLift(t), { sx, sy } = pipSquash(t), th = antenna(t);
+  const bw = 96 * sx, bh = 78 * sy, bx = x - bw / 2, by = GROUND - lift - bh;
+  // scribble shadow
+  const sw = Math.max(20, 44 - lift / 8); boil([[x - sw, GROUND + 8], [x, GROUND + 12], [x + sw, GROUND + 8]], 800, 1.5, 6, "rgba(42,38,34,.35)");
+  // misregistered marker fill
+  const r = rng(hash(801, BF)); ctx.fillStyle = "rgba(53,208,191,.85)"; const o = [(r() - .5) * 6 + 5, (r() - .5) * 6 + 4];
+  ctx.beginPath(); ctx.roundRect(bx + o[0], by + o[1], bw - 4, bh - 4, 14); ctx.fill();
+  const rr = 14, pts = [[bx + rr, by], [bx + bw - rr, by], [bx + bw, by + rr], [bx + bw, by + bh - rr], [bx + bw - rr, by + bh], [bx + rr, by + bh], [bx, by + bh - rr], [bx, by + rr], [bx + rr, by]];
+  boil(pts, 802, 1.8, 4.2);
+  // eye
+  const [lx, ly] = look(t), ex = x + lx * 12, ey = by + bh * .4;
+  if (blinking(t)) boil([[ex - 12, ey], [ex, ey + 4], [ex + 12, ey]], 803, 1, 3.5);
+  else { ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(ex, ey, 16, 0, 6.3); ctx.fill(); boil(circ(ex, ey, 16, 12), 804, 1.2, 3); ctx.fillStyle = "#2a2622"; ctx.beginPath(); ctx.arc(ex + lx * 6, ey + ly * 6, 7, 0, 6.3); ctx.fill(); }
+  // antenna with follow-through
+  const ax = x, tipx = ax + Math.sin(th) * 44, tipy = by - Math.cos(th) * 44;
+  boil([[ax, by], [lerp(ax, tipx, .5) - Math.sin(th) * 6, lerp(by, tipy, .5)], [tipx, tipy]], 805, 1.2, 3.4);
+  ctx.fillStyle = "#ff5a5f"; ctx.beginPath(); ctx.arc(tipx, tipy, 8, 0, 6.3); ctx.fill(); boil(circ(tipx, tipy, 8, 10), 806, 1, 2.6);
+}
+
+// ---------- transition: a pencil redraws the pixel world ----------
+const jag = (() => { const r = rng(21); return [...Array(180)].map(() => (Math.round((r() - .5) * 6) * PX)); })();
+function seek(t) {
+  const wt = t >= TL.hitstop[0] && t < TL.hitstop[1] ? TL.hitstop[0] : Math.floor(t * 12) / 12; // 12fps steps + hit-stop freeze
+  const [w0, w1] = TL.wipe; const k = clamp((t - w0) / (w1 - w0)); const B = lerp(-160, W + 200, eio(k));
+  if (t < w1) {
+    drawPixelWorld(wt, t);
+    let shake = 0; if (wt >= 2.45 && wt < 2.7) shake = (Math.floor(wt * 12) % 2 ? 1 : -1) * PX;
+    ctx.imageSmoothingEnabled = false; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H); ctx.drawImage(pxc, shake, 0, W, H);
+  }
+  if (t >= w0) {
+    ctx.save();
+    if (t < w1) { ctx.beginPath(); for (let row = 0; row < 180; row++) ctx.rect(0, row * PX, Math.max(0, B + jag[row]), PX); ctx.clip(); }
+    drawPaperWorld(t); ctx.restore();
+    if (t < w1) { // pencil scribbling down the seam
+      BF = Math.floor(t * 12); const zig = []; for (let y = -20; y <= H + 20; y += 36) zig.push([B + ((y / 36) % 2 ? 16 : -16), y]);
+      boil(zig, 950, 3, 3, "rgba(42,38,34,.7)");
+      const py = H / 2 + Math.sin(t * 40) * 300; ctx.save(); ctx.translate(B + 10, py); ctx.rotate(-.6);
+      ctx.fillStyle = "#f4c542"; ctx.fillRect(0, -14, 240, 28); ctx.fillStyle = "#e6b18a"; ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(-44, 0); ctx.lineTo(0, 14); ctx.fill();
+      ctx.fillStyle = "#2a2622"; ctx.beginPath(); ctx.moveTo(-30, -5); ctx.lineTo(-44, 0); ctx.lineTo(-30, 5); ctx.fill(); ctx.fillStyle = "#e88a9a"; ctx.fillRect(240, -14, 36, 28); ctx.fillStyle = "#b8b8b8"; ctx.fillRect(228, -14, 14, 28);
+      boil([[0, -14], [240, -14], [240, 14], [0, 14]], 951, 1, 2.4); ctx.restore();
+    }
+  }
+}
+SM.film({ dur: TL.dur, fonts: ["700 150px Caveat"], render: (t) => seek(t) });
+</script></body></html>

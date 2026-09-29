@@ -1,0 +1,290 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>paper-storybook · motion-studio template</title>
+<!-- ============================================================================
+  PAPER-STORYBOOK TEMPLATE  (proven in lab test T4, 7/10)
+  Look: children's picture-book paper cutouts on a puppet stage: torn edges with a white cut outline,
+  paper grain + fibres, soft paper shadows, 12 fps "boil" (seeded, identical every render), parallax,
+  one continuous camera, a backdrop that ROLLS UP like a scroll to reveal the next scene.
+  Narrator: Pip, an original paper fox; mouth opens with the narration loudness (mouth.json).
+  Adapt: edit CONFIG, redraw drawSkyLayer (scene A) / drawAirLayer (scene B), swap the character.
+  mouth.json: node <skill>/scripts/audio/mouth.mjs vo/line1.wav@0.4 vo/line2.wav@9.1 --dur 17 > mouth.json
+============================================================================= -->
+<link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&display=block" rel="stylesheet">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib/motion.js"></script>
+<script>
+/* ---------------- CONFIG ---------------- */
+const CONFIG = {
+  dur: 17,
+  title: "Why is the sky blue?", titleBlue: [11, 19],   // character range drawn in blue
+  titleIn: 0.5, titleOut: 7.2,
+  fanAt: 3.9, fanOut: 7.3,                              // rainbow fan out of the sun
+  pushAt: 6.6, rollAt: 8.2, rollDur: 1.2,               // camera push, then the scroll roll-up (the transition)
+  dotsAt: 9.0, beamAt: 9.5, blueAt: 14.2,               // scene B beats
+  tings: [10.2, 11, 11.8, 12.6, 13.4],                  // blue bounce bursts (also sound events)
+  blinks: [1.9, 6.1, 11.3, 15.2],
+};
+const W = 1920, H = 1080, cv = document.getElementById("c"), ctx = cv.getContext("2d");
+let MOUTH = { fps: 30, v: [] };  // filled from mouth.json if present
+
+// ---------- seeded helpers ----------
+function hash(a, b = 0, c = 0) { let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+function mulberry(s) { return () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ease = (k) => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+const outBack = (k) => { const c = 1.9; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+function mixHex(a, b, k) { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return "rgb(" + A.map((v, i) => Math.round(lerp(v, B[i], k))).join(",") + ")"; }
+
+// ---------- paper grain texture (deterministic) ----------
+const grain = document.createElement("canvas"); grain.width = grain.height = 512;
+(() => {
+  const g = grain.getContext("2d"), r = mulberry(99), img = g.createImageData(512, 512);
+  for (let i = 0; i < img.data.length; i += 4) { const v = 200 + r() * 55; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
+  g.putImageData(img, 0, 0);
+  for (let i = 0; i < 1400; i++) { // fibres
+    const x = r() * 512, y = r() * 512, a = r() * Math.PI, l = 6 + r() * 22;
+    g.strokeStyle = r() < .5 ? "rgba(255,255,255,.55)" : "rgba(120,100,80,.18)"; g.lineWidth = .6 + r();
+    g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a + .5) * l * .5, y + Math.sin(a + .5) * l * .5, x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
+  }
+  for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(90,70,50,${.04 + r() * .05})`; g.beginPath(); g.arc(r() * 512, r() * 512, 8 + r() * 30, 0, 7); g.fill(); }
+})();
+let grainPat;
+
+// ---------- paper primitives ----------
+let BF = 0; // boil frame (12 fps)
+function rough(pts, amp, key, closed = true) { // subdivide + jitter torn edge, boils with BF
+  const out = [], n = pts.length;
+  for (let i = 0; i < (closed ? n : n - 1); i++) {
+    const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % n], len = Math.hypot(x2 - x1, y2 - y1), steps = Math.max(1, Math.round(len / 14));
+    for (let s = 0; s < steps; s++) {
+      const k = s / steps, j = i * 97 + s;
+      out.push([lerp(x1, x2, k) + (hash(key, j, BF) - .5) * amp, lerp(y1, y2, k) + (hash(key + 7, j, BF) - .5) * amp]);
+    }
+  }
+  return out;
+}
+function ellipsePts(cx, cy, rx, ry, n = 40, rot = 0) { const p = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; const x = Math.cos(a) * rx, y = Math.sin(a) * ry; p.push([cx + x * Math.cos(rot) - y * Math.sin(rot), cy + x * Math.sin(rot) + y * Math.cos(rot)]); } return p; }
+function pathOf(p) { ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length; i++) ctx.lineTo(p[i][0], p[i][1]); ctx.closePath(); }
+// shadow -> white cut outline -> fill -> grain
+function paper(pts, fill, key, o = {}) {
+  const p = rough(pts, o.amp ?? 3.2, key);
+  ctx.save();
+  if (o.shadow !== false) { ctx.shadowColor = "rgba(40,25,10,.32)"; ctx.shadowBlur = o.sb ?? 10; ctx.shadowOffsetX = o.sx ?? 5; ctx.shadowOffsetY = o.sy ?? 7; }
+  pathOf(p);
+  if (o.outline !== false) { ctx.lineJoin = "round"; ctx.strokeStyle = "#fbf8f0"; ctx.lineWidth = o.ow ?? 7; ctx.stroke(); }
+  ctx.shadowColor = "transparent"; ctx.fillStyle = fill; ctx.fill();
+  ctx.clip(); ctx.globalCompositeOperation = "multiply"; ctx.globalAlpha = o.grain ?? .5; ctx.fillStyle = grainPat;
+  ctx.setTransform(ctx.getTransform().translate(hash(key) * 300, hash(key, 1) * 300));
+  ctx.fillRect(-4000, -4000, 8000, 8000);
+  ctx.restore();
+}
+function rectPts(x, y, w, h) { return [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]; }
+
+// ---------- scene pieces ----------
+const FLOOR = 905, IN = { x: 70, y: 60, w: W - 140, h: FLOOR - 60 };
+function drawSkyLayer(t, cam) {
+  paper(rectPts(-400, -300, W + 800, FLOOR + 320), "#bfe0ea", 11, { shadow: false, outline: false, amp: 0, grain: .55 });
+  // horizon hills (parallax .3)
+  ctx.save(); ctx.translate(-t * 4, 0);
+  paper([[-300, 790], [0, 800], [260, 700], [560, 760], [860, 690], [1200, 770], [1500, 700], [1900, 760], [2300, 740], [2300, 930], [-300, 930]], "#9cc9a3", 12, { sb: 6 });
+  ctx.restore();
+  // sun
+  const sx = 1520, sy = 230, rot = t * .15;
+  for (let i = 0; i < 12; i++) { const a = rot + i * Math.PI / 6; ctx.save(); ctx.translate(sx, sy); ctx.rotate(a); paper([[92, -14], [150, 0], [92, 14]], "#f2a93b", 30 + i, { sb: 5, ow: 5 }); ctx.restore(); }
+  paper(ellipsePts(sx, sy, 88, 88), "#f6c445", 29);
+  // clouds (parallax)
+  const cloud = (x, y, s, k) => paper([...ellipsePts(x, y, 70 * s, 42 * s, 18), ], "#fdfaf2", k, { sb: 8 }) || [[-60, 0], [0, -28], [60, 0]].forEach(([dx, dy], i) => paper(ellipsePts(x + dx * s, y + dy * s, 58 * s, 46 * s, 18), "#fdfaf2", k + 20 + i, { sb: 8 }));
+  cloud(((360 + t * 22) % 2200) - 150, 260, 1, 40);
+  cloud(((1050 + t * 14) % 2200) - 150, 170, .75, 50);
+  cloud(((1900 + t * 30) % 2200) - 150, 420, .6, 60);
+  // rainbow fan out of the sun on "every colour"
+  const fanIn = outBack(seg(t, CONFIG.fanAt, CONFIG.fanAt + 1)), fanOut = ease(seg(t, CONFIG.fanOut, CONFIG.fanOut + .6)), fan = fanIn * (1 - fanOut);
+  if (fan > 0.01) {
+    const cols = ["#e5484d", "#f28c28", "#f6c445", "#5cb85c", "#3b82c4", "#7a5cc7"];
+    cols.forEach((c, i) => {
+      const a0 = Math.PI * (.46 + i * .065), a1 = a0 + Math.PI * .06, L = 340 * fan;
+      paper([[sx - 40, sy + 40], [sx - 40 + Math.cos(a0) * L, sy + 40 + Math.sin(a0) * L], [sx - 40 + Math.cos(a1) * L, sy + 40 + Math.sin(a1) * L]], c, 70 + i, { sb: 6, ow: 5 });
+    });
+  }
+  // hand-lettered title on a cream label
+  const ti = outBack(seg(t, CONFIG.titleIn, CONFIG.titleIn + .7)) * (1 - ease(seg(t, CONFIG.titleOut, CONFIG.titleOut + .6)));
+  if (ti > .01) {
+    ctx.save(); ctx.translate(760, 175 - (1 - ti) * 260); ctx.rotate(-.035);
+    ctx.strokeStyle = "#7a5a3a"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-250, -70); ctx.lineTo(-250, -250); ctx.moveTo(250, -70); ctx.lineTo(250, -250); ctx.stroke();
+    paper(rectPts(-330, -80, 660, 150), "#fbf1d8", 80, { amp: 5 });
+    const txt = CONFIG.title; ctx.font = "84px 'Gochi Hand'"; ctx.textBaseline = "middle";
+    let x = -ctx.measureText(txt).width / 2;
+    for (let i = 0; i < txt.length; i++) { const ch = txt[i]; ctx.save(); ctx.translate(x + (hash(i, 3, BF) - .5) * 2, (hash(i, 4, BF) - .5) * 3); ctx.rotate((hash(i, 5, BF) - .5) * .06); ctx.fillStyle = i >= CONFIG.titleBlue[0] && i < CONFIG.titleBlue[1] ? "#2f6fb0" : "#3a2a1e"; ctx.fillText(ch, 0, 0); ctx.restore(); x += ctx.measureText(ch).width; }
+    ctx.restore();
+  }
+}
+
+function drawAirLayer(t) {
+  const blueFill = ease(seg(t, CONFIG.blueAt, CONFIG.blueAt + 2));
+  paper(rectPts(-400, -300, W + 800, FLOOR + 320), mixHex("#1d2a4d", "#79bfe0", blueFill), 13, { shadow: false, outline: false, amp: 0, grain: .5 });
+  // stars (paper confetti) fade as blue fills
+  for (let i = 0; i < 26; i++) { const x = 120 + hash(i, 9) * 1680, y = 100 + hash(i, 10) * 520; ctx.globalAlpha = (1 - blueFill) * .8; paper(ellipsePts(x, y, 5, 5, 6), "#f6e7b0", 200 + i, { shadow: false, ow: 2, amp: 1.5 }); ctx.globalAlpha = 1; }
+  // air dots along the beam path + around
+  const beamY = 470, dots = [];
+  for (let i = 0; i < 22; i++) dots.push([520 + hash(i, 1) * 1250, 180 + hash(i, 2) * 560, 12 + hash(i, 3) * 10]);
+  const hits = [[780, beamY], [1010, beamY], [1240, beamY], [1470, beamY], [1680, beamY]];
+  const dotIn = seg(t, CONFIG.dotsAt, CONFIG.dotsAt + .9);
+  dots.concat(hits.map(([x, y]) => [x, y, 20])).forEach(([x, y, r], i) => {
+    const k = outBack(clamp(dotIn * 1.6 - (i % 7) * .08)); if (k <= 0) return;
+    paper(ellipsePts(x, y, r * k, r * k, 14), "#f3ead2", 300 + i, { sb: 6, ow: 4, amp: 2 });
+  });
+  // beam: white bundle arrives, red + yellow pass straight through
+  const bl = ease(seg(t, CONFIG.beamAt, CONFIG.beamAt + .8));
+  if (bl > 0) {
+    const x0 = IN.x, x1 = lerp(x0, W - IN.x, bl);
+    paper(rectPts(x0, beamY - 26, Math.min(x1, 780) - x0, 52), "#fffdf5", 400, { sb: 8, amp: 2.5 });
+    if (x1 > 780) { paper(rectPts(780, beamY - 22, x1 - 780, 18), "#e5484d", 401, { sb: 6, ow: 4, amp: 2 }); paper(rectPts(780, beamY + 4, x1 - 780, 18), "#f6c445", 402, { sb: 6, ow: 4, amp: 2 }); }
+  }
+  // blue bounce bursts at each hit
+  CONFIG.tings.forEach((tg, h) => {
+    const k = seg(t, tg, tg + 2.6); if (k <= 0) return;
+    const [hx, hy] = hits[h];
+    for (let a = 0; a < 7; a++) {
+      const ang = a / 7 * Math.PI * 2 + h * .6, d = 30 + ease(k) * (260 + hash(h, a) * 160);
+      const x = hx + Math.cos(ang) * d, y = hy + Math.sin(ang) * d, s = 1 - k * .35;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.globalAlpha = 1 - blueFill;
+      paper([[-26 * s, -8 * s], [8 * s, -8 * s], [8 * s, -18 * s], [30 * s, 0], [8 * s, 18 * s], [8 * s, 8 * s], [-26 * s, 8 * s]], "#3b82c4", 500 + h * 10 + a, { sb: 5, ow: 4, amp: 1.5 });
+      ctx.restore();
+    }
+  });
+  // little sun returns when blue fills
+  if (blueFill > 0) { const s = outBack(blueFill); paper(ellipsePts(1560, 210, 70 * s, 70 * s), "#f6c445", 600); }
+}
+
+function drawFox(t, x, y, s, look) {
+  const fi = Math.round(t * 30), m = MOUTH.v[fi] || 0, talkBob = m * 6;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  // tail
+  const sway = Math.sin(t * 2.2) * .12;
+  ctx.save(); ctx.translate(-70, -90); ctx.rotate(-.5 + sway);
+  paper([[0, 0], [-60, -40], [-140, -30], [-190, 10], [-150, 40], [-70, 40]], "#e8784a", 700);
+  paper([[-140, -30], [-190, 10], [-150, 40], [-125, 5]], "#fbf1dc", 701, { shadow: false, ow: 4 });
+  ctx.restore();
+  // feet
+  paper(ellipsePts(-34, -8, 30, 14, 16), "#5b3a2a", 702); paper(ellipsePts(38, -8, 30, 14, 16), "#5b3a2a", 703);
+  // body
+  paper([[-70, -20], [-80, -120], [-45, -205], [45, -205], [80, -120], [70, -20]], "#e8784a", 704);
+  paper(ellipsePts(0, -95, 42, 70, 24), "#fbf1dc", 705, { shadow: false, ow: 4 });
+  // arm raised holding kite string
+  ctx.save(); ctx.translate(55, -170); ctx.rotate(-1.0 + Math.sin(t * 1.7) * .06);
+  paper(ellipsePts(0, -45, 20, 52, 16), "#e8784a", 706); ctx.restore();
+  // scarf
+  paper([[-62, -205], [62, -205], [66, -178], [-66, -178]], "#2a9d8f", 707, { ow: 5 });
+  const fl = (k) => Math.sin(t * 5 + k) * 10;
+  paper([[-40, -190], [-110, -170 + fl(0)], [-150, -150 + fl(1)], [-140, -130 + fl(2)], [-95, -150 + fl(1)], [-36, -170]], "#2a9d8f", 708, { ow: 5 });
+  // head (tilts up while looking up)
+  ctx.save(); ctx.translate(0, -225 - talkBob * .4); ctx.rotate(look);
+  paper([[-60, -95], [-30, -150], [-15, -110]], "#e8784a", 709); paper([[60, -95], [30, -150], [15, -110]], "#e8784a", 710);
+  paper([[-44, -104], [-30, -132], [-22, -110]], "#f2a3a0", 711, { shadow: false, ow: 3, amp: 1.5 }); paper([[44, -104], [30, -132], [22, -110]], "#f2a3a0", 712, { shadow: false, ow: 3, amp: 1.5 });
+  paper([[-80, -40], [-62, -95], [0, -118], [62, -95], [80, -40], [30, -10], [0, 8], [-30, -10]], "#e8784a", 713);
+  paper([[-80, -40], [-30, -30], [0, 8], [30, -30], [80, -40], [30, -10], [0, 12], [-30, -10]], "#fbf1dc", 714, { shadow: false, ow: 4 });
+  // eyes (blink)
+  const blink = CONFIG.blinks.some((b) => t > b && t < b + .12) ? .15 : 1;
+  ctx.fillStyle = "#231a14"; [[-28, -62], [28, -62]].forEach(([ex, ey]) => { ctx.beginPath(); ctx.ellipse(ex, ey, 8, 9 * blink, 0, 0, 7); ctx.fill(); });
+  ctx.fillStyle = "#fff"; if (blink > .5) [[-25, -65], [31, -65]].forEach(([ex, ey]) => { ctx.beginPath(); ctx.arc(ex, ey, 2.5, 0, 7); ctx.fill(); });
+  // cheeks
+  ctx.fillStyle = "rgba(242,120,120,.55)"; [[-50, -36], [50, -36]].forEach(([cx, cy]) => { ctx.beginPath(); ctx.arc(cx, cy, 10, 0, 7); ctx.fill(); });
+  // nose + mouth (driven by VO loudness)
+  paper(ellipsePts(0, -18, 11, 8, 10), "#231a14", 715, { shadow: false, ow: 2, amp: 1 });
+  const mh = 2 + m * 17;
+  ctx.fillStyle = "#4a1f1a"; ctx.beginPath(); ctx.ellipse(0, -2 + mh * .5, 9 + m * 4, mh * .5 + 1, 0, 0, 7); ctx.fill();
+  if (m > .35) { ctx.fillStyle = "#e0707a"; ctx.beginPath(); ctx.ellipse(0, -2 + mh * .78, 6, mh * .2, 0, 0, 7); ctx.fill(); }
+  ctx.restore();
+  ctx.restore();
+  return [x + 55 * s + Math.cos(-2.6) * 0, y - 270 * s]; // paw tip (approx) for the kite string
+}
+
+function drawKite(t, px, py, alpha) {
+  const kx = 1020 + Math.sin(t * .9) * 60, ky = 400 + Math.sin(t * 1.4) * 24, r = Math.sin(t * 1.1) * .12;
+  ctx.save(); ctx.globalAlpha = alpha;
+  ctx.strokeStyle = "rgba(60,40,30,.8)"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(px, py); ctx.quadraticCurveTo((px + kx) / 2 + 40, (py + ky) / 2 + 120, kx, ky + 90); ctx.stroke();
+  // tail with bows
+  ctx.beginPath(); let tx = kx, ty = ky + 95; ctx.moveTo(tx, ty);
+  const bows = [];
+  for (let i = 1; i <= 5; i++) { const nx = kx - i * 28 + Math.sin(t * 4 + i) * 16, ny = ky + 95 + i * 42; ctx.lineTo(nx, ny); bows.push([nx, ny]); }
+  ctx.stroke();
+  bows.forEach(([bx, by], i) => paper([[bx - 16, by - 9], [bx, by], [bx - 16, by + 9], [bx + 16, by - 9], [bx, by], [bx + 16, by + 9]], i % 2 ? "#f6c445" : "#2a9d8f", 800 + i, { sb: 4, ow: 3, amp: 1.5 }));
+  ctx.translate(kx, ky); ctx.rotate(r);
+  paper([[0, -95], [0, 0], [-68, -10]], "#e5484d", 810); paper([[0, -95], [68, -10], [0, 0]], "#f6c445", 811);
+  paper([[-68, -10], [0, 0], [0, 95]], "#2f6fb0", 812); paper([[68, -10], [0, 95], [0, 0]], "#f28c28", 813);
+  ctx.strokeStyle = "#5b3a2a"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, -95); ctx.lineTo(0, 95); ctx.moveTo(-68, -10); ctx.lineTo(68, -10); ctx.stroke();
+  ctx.restore();
+}
+
+function drawStageFront(t) {
+  // wooden floor
+  paper(rectPts(IN.x - 20, FLOOR, IN.w + 40, H - FLOOR - 40), "#a8703f", 900, { amp: 2, sb: 12, sy: -4 });
+  ctx.save(); ctx.strokeStyle = "rgba(70,40,20,.45)"; ctx.lineWidth = 2.5;
+  for (let i = 1; i < 4; i++) { const y = FLOOR + i * 34; ctx.beginPath(); ctx.moveTo(IN.x, y); ctx.lineTo(W - IN.x, y); ctx.stroke(); }
+  for (let i = 0; i < 16; i++) { const y = FLOOR + (i % 4) * 34, x = 120 + hash(i, 44) * 1680; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 34); ctx.stroke(); }
+  ctx.restore();
+  // curtains (sway)
+  const sw = Math.sin(t * .8) * 6;
+  [[-1, IN.x - 10], [1, W - IN.x + 10]].forEach(([dir, ex], ci) => {
+    const w = 250, pts = [[ex, 20], [ex - dir * (w + sw), 20]];
+    for (let i = 0; i <= 10; i++) { const k = i / 10; pts.push([ex - dir * (w * (1 - k * .55) + Math.sin(k * 9 + t) * 8 + sw), 20 + k * (FLOOR - 10)]); }
+    pts.push([ex, FLOOR + 10]);
+    paper(pts, "#e26d5c", 920 + ci, { sb: 16, sx: dir * -8 });
+    ctx.save(); ctx.strokeStyle = "rgba(120,30,30,.35)"; ctx.lineWidth = 4;
+    for (let f = 1; f < 4; f++) { ctx.beginPath(); ctx.moveTo(ex - dir * f * 55, 40); ctx.quadraticCurveTo(ex - dir * (f * 44 + 10), 500, ex - dir * f * 30, FLOOR - 20); ctx.stroke(); }
+    ctx.restore();
+    paper(ellipsePts(ex - dir * 140, 520, 34, 14, 12), "#f6c445", 930 + ci, { ow: 4 }); // tie-back
+  });
+  // valance
+  const vp = [[0, 0], [W, 0], [W, 70]]; for (let i = 16; i >= 0; i--) vp.push([i * W / 16, 70 + (i % 2 ? 30 : 0)]);
+  paper(vp, "#c9503f", 940, { sb: 14 });
+  // kraft border
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); const b = 30; ctx.rect(b, b, W - 2 * b, H - 2 * b); ctx.fillStyle = "#c8a47a"; ctx.fill("evenodd");
+  ctx.clip("evenodd"); ctx.globalCompositeOperation = "multiply"; ctx.globalAlpha = .6; ctx.fillStyle = grainPat; ctx.fillRect(0, 0, W, H); ctx.restore();
+}
+
+function seek(t) {
+  BF = Math.floor(t * 12);
+  grainPat = grainPat || ctx.createPattern(grain, "repeat");
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = "#2a1c12"; ctx.fillRect(0, 0, W, H);
+  // camera: push toward the sun before the scroll, settle after
+  const push = ease(seg(t, CONFIG.pushAt, CONFIG.pushAt + 1.7)) * (1 - ease(seg(t, CONFIG.rollAt + .8, CONFIG.rollAt + 2)));
+  const cz = 1 + .08 * push, ccx = lerp(W / 2, 1150, push), ccy = lerp(H / 2, 440, push);
+  ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(cz, cz); ctx.translate(-ccx, -ccy);
+  // backdrops: air layer underneath, sky scroll rolls UP to reveal it (8.2 -> 9.4)
+  const roll = ease(seg(t, CONFIG.rollAt, CONFIG.rollAt + CONFIG.rollDur)), rollY = lerp(FLOOR, IN.y - 60, roll);
+  if (roll > 0) drawAirLayer(t);
+  if (roll < 1) {
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, rollY); ctx.clip(); drawSkyLayer(t); ctx.restore();
+    if (roll > 0) { // rolled paper cylinder at the moving edge
+      ctx.save(); const g = ctx.createLinearGradient(0, rollY - 30, 0, rollY + 30);
+      g.addColorStop(0, "#8fb9c6"); g.addColorStop(.45, "#e6f3f6"); g.addColorStop(1, "#6f98a6");
+      ctx.shadowColor = "rgba(0,0,0,.4)"; ctx.shadowBlur = 20; ctx.shadowOffsetY = 10; ctx.fillStyle = g;
+      const r = 26 + roll * 16; ctx.beginPath(); ctx.roundRect(-400, rollY - r, W + 800, r * 2, r); ctx.fill(); ctx.restore();
+    }
+  }
+  ctx.restore();
+  // kite only in scene 1 (flies off upward with the scroll)
+  const kiteA = 1 - seg(t, CONFIG.rollAt, CONFIG.rollAt + .7);
+  // Pip: stays on stage, looks up in scene 1, towards the beam in scene 2
+  const look = lerp(-.12, .03, ease(seg(t, CONFIG.rollAt + .6, CONFIG.rollAt + 1.6))) + Math.sin(t * 1.3) * .03;
+  const fx = lerp(560, 430, ease(seg(t, CONFIG.rollAt + .2, CONFIG.rollAt + 1.4)));
+  ctx.save();
+  const paw = [fx + 105, FLOOR - 250 - Math.sin(t * 1.7) * 4];
+  if (kiteA > 0) { ctx.save(); ctx.translate(0, -(1 - kiteA) * 500); drawKite(t, paw[0], paw[1] + (1 - kiteA) * 500, kiteA); ctx.restore(); }
+  drawFox(t, fx, FLOOR + 6, 1.05, look);
+  ctx.restore();
+  drawStageFront(t);
+  // vignette
+  const v = ctx.createRadialGradient(W / 2, H / 2, 500, W / 2, H / 2, 1200); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(30,15,5,.35)");
+  ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+}
+SM.film({
+  dur: CONFIG.dur, fonts: ["84px 'Gochi Hand'"],
+  setup: async () => { try { const r = await fetch("mouth.json"); if (r.ok) MOUTH = await r.json(); } catch {} },
+  render: (t) => seek(t),
+});
+</script></body></html>

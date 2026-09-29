@@ -1,0 +1,149 @@
+{
+ "_doc": "words: [{w,start,end}] on the CUT timeline (cut.mjs writes this). face.head = [x0,y0,x1,y1] px of the head over the whole clip (widen if the speaker moves). cards[].at/until = a spoken word (first match) or seconds. hot = words to underline in captions.",
+ "dur": 5.92,
+ "video": "cut.mp4",
+ "face": {
+  "head": [
+   760,
+   55,
+   1210,
+   500
+  ]
+ },
+ "words": [
+  {
+   "w": "Opus",
+   "start": 0,
+   "end": 0.3
+  },
+  {
+   "w": "can",
+   "start": 0.3,
+   "end": 0.46
+  },
+  {
+   "w": "edit",
+   "start": 0.46,
+   "end": 0.7
+  },
+  {
+   "w": "video",
+   "start": 0.7,
+   "end": 1.02
+  },
+  {
+   "w": "now.",
+   "start": 1.02,
+   "end": 1.4
+  },
+  {
+   "w": "it",
+   "start": 1.56,
+   "end": 1.72
+  },
+  {
+   "w": "transcribes.",
+   "start": 1.72,
+   "end": 2.44
+  },
+  {
+   "w": "It",
+   "start": 2.74,
+   "end": 2.88
+  },
+  {
+   "w": "cuts",
+   "start": 2.88,
+   "end": 3.12
+  },
+  {
+   "w": "the",
+   "start": 3.12,
+   "end": 3.32
+  },
+  {
+   "w": "pauses.",
+   "start": 3.32,
+   "end": 3.62
+  },
+  {
+   "w": "and",
+   "start": 3.92,
+   "end": 3.98
+  },
+  {
+   "w": "it",
+   "start": 3.98,
+   "end": 4.12
+  },
+  {
+   "w": "animates",
+   "start": 4.12,
+   "end": 4.66
+  },
+  {
+   "w": "exactly",
+   "start": 4.66,
+   "end": 5.12
+  },
+  {
+   "w": "on",
+   "start": 5.12,
+   "end": 5.44
+  },
+  {
+   "w": "the",
+   "start": 5.44,
+   "end": 5.54
+  },
+  {
+   "w": "word.",
+   "start": 5.54,
+   "end": 5.78
+  }
+ ],
+ "hot": [
+  "opus",
+  "video",
+  "transcribes",
+  "cuts",
+  "pauses",
+  "animates",
+  "exactly",
+  "word"
+ ],
+ "captionMaxWords": 5,
+ "cards": [
+  {
+   "at": "Opus",
+   "until": "it",
+   "side": "L",
+   "eyebrow": "Model",
+   "big": "Opus 5.5",
+   "sub": "now edits your footage"
+  },
+  {
+   "at": "transcribes",
+   "until": "cuts",
+   "side": "R",
+   "eyebrow": "Step 1",
+   "big": "Transcribe",
+   "sub": "word-level timings"
+  },
+  {
+   "at": "cuts",
+   "until": "and",
+   "side": "L",
+   "eyebrow": "Step 2",
+   "big": "Cut",
+   "sub": "pauses and fillers"
+  },
+  {
+   "at": "animates",
+   "side": "R",
+   "eyebrow": "Step 3",
+   "big": "On the word",
+   "sub": "every card lands on a syllable"
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+  "_doc": "Edit this file; the reel rebuilds itself. rows are shown bottom-up as a countdown (lowest value first). Ties share a rank. Texts may be Hebrew or English. Keep 3-6 rows for 9:16. Mark sample numbers as illustrative.",
+  "eyebrow": "SPARTA · WEEKLY",
+  "date": "2026 / 09",
+  "title1": "5 techniques.",
+  "title2": "1 week.",
+  "subtitle": "Ranked by member saves",
+  "rows": [
+    { "label": "Talking-head auto-edit", "sub": "Transcribe · cut · animate", "value": 41 },
+    { "label": "Data-driven reels", "sub": "JSON to video", "value": 57 },
+    { "label": "Paper storybook", "sub": "Canvas + TTS + lip sync", "value": 63 },
+    { "label": "AI keyframes + code", "sub": "Manga ink look", "value": 88 },
+    { "label": "Fast renderer", "sub": "0.05 s per frame", "value": 112 }
+  ],
+  "totalLabel": ["saves", "this week"],
+  "totalNote": "Illustrative sample data",
+  "dur": 11
+}

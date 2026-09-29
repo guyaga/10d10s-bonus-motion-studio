@@ -1,0 +1,361 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>manga-ink · motion-studio template</title>
+<!-- ============================================================================
+  MANGA-INK TEMPLATE  (flagship; proven in the Sparta manga film and four 9:16 benefit shorts, 8/10)
+  Look: black-and-white manga ink on flat crimson, 3 colours only, condensed title slams,
+  blade/slice/ink transitions, speed lines, screentone, 1-frame negative flash, impact shake.
+
+  Everything is driven by timeline.json (size, scenes, titles, overlays/components, events, voice, music).
+  The same file feeds the audio mixer (scripts/audio/mix.mjs) and the music generator (scripts/audio/eleven.mjs).
+  Any size works: set "w"/"h" in timeline.json (1920x1080 landscape, 1080x1920 vertical). Layout presets and
+  phone safe zones switch automatically. The renderer reads the size from the page.
+  Missing keyframes are drawn as procedural placeholders, so the film renders before any AI art exists.
+  Preview live:  node <skill>/scripts/render.mjs index.html --serve   (then open ?play or ?t=12.5)
+  Contact sheet: node <skill>/scripts/render.mjs index.html --every 1
+============================================================================= -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karantina:wght@400;700&family=Anton&family=Heebo:wght@500;800;900&family=JetBrains+Mono:wght@600;800&display=swap">
+<style>
+/* ---------- CONFIG: palette + fonts (keep to 3 colours; that restraint IS the style). Size comes from timeline.json ---------- */
+:root{--red:#B31317;--ink:#0C0B0B;--cream:#F1ECE3;--W:1920px;--H:1080px;
+  --disp-he:"Karantina","Anton",sans-serif; --disp-en:"Anton","Karantina",sans-serif;
+  --lab:"Heebo",sans-serif; --mono:"JetBrains Mono",monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:var(--W);height:var(--H);overflow:hidden;background:var(--ink)}
+#stage{position:absolute;inset:0;overflow:hidden;background:var(--ink)}
+.scene{position:absolute;inset:0;display:none;overflow:hidden;background:var(--ink)}  /* display:none: nothing bleeds into the next scene */
+.cam{position:absolute;inset:0;transform-origin:50% 50%}
+.cam>img,.cam>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam.feather{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 7%,#000 93%,transparent 100%),linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%);-webkit-mask-composite:source-in;mask-composite:intersect}
+canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tone{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.12;background-image:radial-gradient(circle,#0C0B0B 1.1px,transparent 1.5px);background-size:7px 7px}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(12,11,11,.45) 100%)}
+.ov{position:absolute;inset:0}
+/* titles */
+.ttl{position:absolute;font-weight:700;line-height:.84;white-space:nowrap;visibility:hidden;z-index:3}
+.ttl.he{font-family:var(--disp-he);direction:rtl}
+.ttl.en{font-family:var(--disp-en);font-weight:400;text-transform:uppercase;line-height:.9;direction:ltr}
+.ttl .box{display:inline-block;position:relative;padding:.08em .22em .02em}
+.ttl .box::before{content:"";position:absolute;inset:0;background:var(--ink);transform:skewX(-8deg);z-index:-1}
+.ttl.red .box::before{background:var(--red)} .ttl.cream .box::before{background:var(--cream)} .ttl.clear .box::before{display:none}
+.ttl.clear{text-shadow:0 0 1px #0C0B0B,6px 6px 0 #0C0B0B}
+.ttl.plain .box::before{display:none} /* ink text straight on a cream frame */
+.ttl .m{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.04em}
+.ttl .m>span{display:inline-block}
+.lab{font-family:var(--lab);font-weight:800}
+.mono{font-family:var(--mono);font-weight:800;letter-spacing:.14em;direction:ltr}
+.ovl{position:absolute;visibility:hidden;z-index:2}
+/* ---------- components (overlay.component = ...) ---------- */
+.c-price{display:inline-flex;align-items:center;gap:.1em;direction:ltr;color:var(--ink);line-height:.85}
+.c-price .n{font-family:var(--disp-en);font-size:1em}
+.c-price .s{font-family:var(--lab);font-weight:900;font-size:.7em;line-height:1;transform:translateY(.03em)} /* ₪/€/$: Anton & Karantina lack ₪ */
+.c-sub{font-family:var(--lab);font-weight:900;font-size:.22em;color:var(--cream);background:var(--red);padding:.05em .4em;margin-top:.12em;direction:rtl;white-space:nowrap}
+.c-url{display:inline-block;font-family:var(--mono);font-weight:800;letter-spacing:.06em;color:var(--cream);background:var(--ink);padding:.18em .6em;direction:ltr}
+.c-cta{display:inline-block;direction:rtl;font-family:var(--lab);font-weight:900;background:var(--ink);color:var(--cream);padding:.12em .6em;transform:skewX(-8deg)}
+.c-cta.red{background:var(--red)}
+.c-badge{font-family:var(--disp-en);letter-spacing:.06em;padding:.06em .35em;display:inline-flex;align-items:center;gap:.25em;color:var(--cream);border:.07em solid var(--cream)}
+.c-badge i{width:.48em;height:.48em;border-radius:50%;background:var(--cream);display:inline-block}
+.c-badge.live{background:var(--red)} .c-badge.rec{background:var(--ink)} .c-badge.rec i{background:var(--red)}
+.c-feed{width:12em;background:var(--cream);border:.12em solid var(--ink);box-shadow:.28em .28em 0 var(--ink);padding:.45em .5em;direction:rtl;font-family:var(--lab);color:var(--ink);transform:rotate(-2deg)}
+.c-feed .chip{display:inline-block;background:var(--red);color:var(--cream);font-weight:900;padding:0 .35em;margin-bottom:.25em;font-size:.8em}
+.c-feed .who{display:flex;align-items:center;gap:.3em;font-weight:800;font-size:.8em}
+.c-feed .who i{width:1.1em;height:1.1em;border-radius:50%;background:var(--ink);display:inline-block}
+.c-feed .txt{font-weight:900;margin:.2em 0 .3em}
+.c-feed .shot{height:2.4em;background:repeating-linear-gradient(-45deg,var(--ink) 0 6px,var(--cream) 6px 16px);border:4px solid var(--ink)}
+.c-feed .rep{margin-top:.35em;font-weight:800;font-size:.85em;background:var(--ink);color:var(--cream);border-radius:.7em;padding:.2em .6em;white-space:nowrap}
+.c-feed .rep b{background:var(--red);padding:0 .3em;margin-left:.3em;border-radius:.2em}
+.c-term{width:100%;height:100%;background:var(--cream);border:.26em solid var(--ink);box-shadow:.45em .45em 0 var(--red);display:flex;flex-direction:column}
+.c-term .bar{height:2.3em;background:var(--ink);display:flex;align-items:center;padding:0 .7em;gap:.4em;flex:none}
+.c-term .dot{width:.62em;height:.62em;border-radius:50%;background:var(--cream)} .c-term .dot.r{background:var(--red)}
+.c-term .name{font-family:var(--disp-en);color:var(--cream);font-size:1.2em;margin-left:auto;letter-spacing:.04em}
+.c-term .body{padding:.9em 1em;display:flex;flex-direction:column;gap:.8em;flex:1;position:relative}
+.c-term .l1{font-family:var(--mono);font-weight:800;color:#55504b;direction:ltr}
+.c-term .l2{font-family:var(--lab);font-weight:900;font-size:1.7em;color:var(--ink);line-height:1.15;border-inline-start:.3em solid var(--red);padding-inline-start:.5em}
+.c-term .caret{display:inline-block;width:.45em;height:.9em;background:var(--ink);vertical-align:-.1em;margin:0 .1em}
+.c-term .pbar{height:1.3em;border:.17em solid var(--ink);position:relative;overflow:hidden}
+.c-term .pfill{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(90deg,var(--ink) 0 .7em,transparent .7em .95em)}
+.c-term .stamp{position:absolute;left:50%;bottom:.6em;font-family:var(--disp-he);font-weight:700;font-size:4.2em;line-height:.9;color:var(--red);border:.07em solid var(--red);padding:.05em .25em 0;background:rgba(241,236,227,.92);white-space:nowrap}
+.c-chat{width:100%;height:100%;background:var(--cream);border:.2em solid var(--ink);box-shadow:.45em .45em 0 var(--ink);display:flex;flex-direction:column;
+  background-image:radial-gradient(circle,rgba(12,11,11,.16) 1.4px,transparent 1.8px);background-size:12px 12px}
+.c-chat .tabs{display:flex;direction:ltr;background:var(--ink);flex:none}
+.c-chat .tab{flex:1;text-align:center;font-family:var(--disp-en);font-size:1.25em;padding:.3em 0 .25em;color:var(--cream)}
+.c-chat .tab.on{background:var(--red)}
+.c-chat .msgs{flex:1;display:flex;flex-direction:column;gap:.6em;padding:.8em;direction:rtl}
+.c-chat .q{align-self:flex-start;font-family:var(--lab);font-weight:800;font-size:1.15em;padding:.45em .8em;background:var(--ink);color:var(--cream);border-radius:.9em .9em .15em .9em}
+.c-chat .dots{align-self:flex-end;display:flex;gap:.35em;background:var(--ink);padding:.55em .8em;border-radius:.9em .9em .9em .15em}.c-chat .dots i{width:.55em;height:.55em;border-radius:50%;background:var(--cream);display:block}
+.c-chat .reply{align-self:stretch;background:var(--cream);border:.15em solid var(--ink);box-shadow:.28em .28em 0 var(--red);padding:.5em .6em}
+.c-chat .rt{font-family:var(--disp-he);font-weight:700;font-size:2em;line-height:.9;color:var(--ink)}
+.c-chat .rs{font-family:var(--lab);font-weight:800;font-size:.85em;color:var(--red)}
+.c-chat .link{display:flex;align-items:center;gap:.4em;background:var(--red);border:.15em solid var(--ink);padding:.3em .5em;direction:ltr;margin-top:.5em}
+.c-chat .link .url{font-family:var(--mono);font-weight:800;font-size:.85em;color:var(--cream);flex:1}
+.c-clock{display:inline-block;font-family:var(--mono);font-weight:800;letter-spacing:.06em;color:var(--cream);background:var(--red);padding:.06em .3em .02em;direction:ltr;transform:skewX(-8deg)}
+#cover{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#bands{position:absolute;pointer-events:none;visibility:hidden}
+#bands div{position:absolute;left:0;width:100%}
+#flash{position:absolute;inset:0;background:var(--cream);opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<canvas id="cover"></canvas>
+<div id="bands"></div>
+<div id="flash"></div>
+<script src="lib/motion.js"></script>
+<script>
+(async () => {
+const TL = await (await fetch("timeline.json")).json();
+const { clamp, ease: E, rng } = SM, W = TL.w || 1920, H = TL.h || 1080, FPS = TL.fps || 30;
+document.documentElement.style.setProperty("--W", W + "px"); document.documentElement.style.setProperty("--H", H + "px");
+const PORTRAIT = H > W, U = Math.min(W, H) / 1080;           // U: unit scale so art/labels keep proportions at any size
+const P = TL.palette || { red: "#B31317", ink: "#0C0B0B", cream: "#F1ECE3" };
+const $ = (s) => document.querySelector(s), stage = $("#stage");
+const isHe = (s) => /[֐-׿]/.test(s);
+
+/* ---------- procedural placeholder keyframes (replaced as soon as kf/<file> exists) ---------- */
+function placeholder(kind, seed) {
+  const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d"), r = rng(seed);
+  const bg = { eyes: P.ink, storm: P.red, burst: P.red, figure: P.red, crowd: P.red, final: P.cream }[kind] || P.red;
+  x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  const fx = PORTRAIT ? 0.5 : 0.64;
+  if (kind === "burst" || kind === "figure" || kind === "final") SM.speedLines(x, W * fx, H * 0.55, { seed, count: 70, inner: 380 * U, outer: Math.hypot(W, H), color: "rgba(12,11,11,.35)", width: 9 * U });
+  if (kind === "eyes") {
+    x.fillStyle = P.red; x.fillRect(0, H * 0.3, W, H * 0.05); x.fillRect(0, H * 0.66, W, H * 0.05);
+    for (const ex of [W * 0.3, W * 0.7]) { const rx = Math.min(190 * U, W * 0.17); x.fillStyle = P.cream; x.beginPath(); x.ellipse(ex, H * 0.5, rx, rx * 0.33, 0, 0, 7); x.fill(); x.fillStyle = P.ink; x.beginPath(); x.arc(ex, H * 0.5, rx * 0.26, 0, 7); x.fill(); }
+    x.strokeStyle = P.cream; x.lineWidth = 10 * U; x.beginPath(); x.moveTo(W * 0.14, H * 0.44); x.lineTo(W * 0.44, H * 0.46); x.moveTo(W * 0.86, H * 0.44); x.lineTo(W * 0.56, H * 0.46); x.stroke();
+  }
+  if (kind === "storm") for (let i = 0; i < 90; i++) { x.save(); x.translate(r() * W, r() * H); x.rotate((r() - 0.5) * 1.4); const w = (90 + r() * 110) * U; x.fillStyle = P.cream; x.strokeStyle = P.ink; x.lineWidth = 5 * U; x.fillRect(-w / 2, -w * 0.32, w, w * 0.64); x.strokeRect(-w / 2, -w * 0.32, w, w * 0.64); x.fillStyle = P.ink; x.fillRect(-w * 0.38, -w * 0.12, w * 0.6, 7 * U); x.fillRect(-w * 0.38, w * 0.04, w * 0.4, 7 * U); x.restore(); }
+  if (kind === "figure" || kind === "final" || kind === "storm" || kind === "crowd") {
+    const n = kind === "crowd" ? 7 : 1;
+    for (let k = 0; k < n; k++) {
+      const cx = kind === "crowd" ? W * (0.08 + k * 0.14) : W * fx, s = (kind === "crowd" ? 0.55 : 1) * U * (PORTRAIT ? (kind === "final" ? 1.0 : 1.25) : 1), by = H * (kind === "crowd" ? 0.98 : PORTRAIT && kind === "final" ? 0.99 : 0.95);
+      x.save(); x.translate(cx, by); x.scale(s, s); x.fillStyle = P.ink;
+      x.beginPath(); x.moveTo(-120, 0); x.lineTo(-90, -420); x.lineTo(90, -420); x.lineTo(120, 0); x.fill();       // body
+      x.beginPath(); x.arc(0, -500, 86, 0, 7); x.fill();                                                             // helmet
+      x.fillRect(-12, -640, 24, 70); x.fillStyle = P.red; x.fillRect(-60, -520, 120, 22);                            // crest + visor
+      x.fillStyle = P.ink; x.beginPath(); x.arc(-150, -250, 150, 0, 7); x.fill();                                     // shield
+      x.fillStyle = P.red; x.beginPath(); x.moveTo(-230, -170); x.lineTo(-150, -340); x.lineTo(-70, -170); x.lineTo(-104, -170); x.lineTo(-150, -268); x.lineTo(-196, -170); x.fill(); // ^ mark (points UP)
+      x.strokeStyle = P.ink; x.lineWidth = 14; x.beginPath(); x.moveTo(150, 60); x.lineTo(210, -760); x.stroke();     // spear
+      x.restore();
+    }
+  }
+  x.fillStyle = kind === "eyes" ? P.cream : P.ink; x.font = `800 ${Math.round(34 * U)}px 'JetBrains Mono', monospace`; x.globalAlpha = 0.45; x.fillText("PLACEHOLDER · " + kind.toUpperCase(), 40 * U, H * (PORTRAIT ? 0.86 : 0.95));
+  return c.toDataURL("image/jpeg", 0.9);
+}
+const exists = async (u) => { try { const r = await fetch(u, { method: "HEAD" }); return r.ok; } catch { return false; } };
+
+/* ---------- build scenes ---------- */
+const SC = [];
+for (const [i, s] of TL.scenes.entries()) {
+  const el = document.createElement("section"); el.className = "scene"; el.style.background = s.bg || P.ink;
+  const cam = document.createElement("div"); cam.className = "cam" + (s.feather ? " feather" : ""); el.appendChild(cam);
+  let img = null, vid = null;
+  if (s.placeholder !== "none" || s.kf) { img = new Image(); img.src = s.kf && (await exists(s.kf)) ? s.kf : placeholder(s.placeholder || "figure", 17 + i * 31); cam.appendChild(img); }
+  if (s.clip && (await exists(s.clip))) { vid = document.createElement("video"); vid.muted = true; vid.preload = "auto"; vid.src = s.clip; cam.appendChild(vid); }
+  const fx = document.createElement("canvas"); fx.className = "fx"; fx.width = W; fx.height = H; el.appendChild(fx);
+  if (s.tone !== false) el.insertAdjacentHTML("beforeend", `<div class="tone"></div><div class="vig"></div>`);
+  const ov = document.createElement("div"); ov.className = "ov"; el.appendChild(ov);
+  stage.appendChild(el);
+  SC.push({ ...s, el, camEl: cam, img, vid, fx: fx.getContext("2d"), ov });
+}
+const sceneAt = (t) => SC.find((s) => t >= s.in && t < s.out) || SC[SC.length - 1];
+
+/* ---------- layout presets. Portrait keeps text out of the phone UI zones (top 8%, bottom 12%) ---------- */
+const M = Math.round((PORTRAIT ? 80 : 110) * U);
+const POS = PORTRAIT ? {
+  top: `left:${M}px;right:${M}px;top:${Math.round(H * 0.09)}px;text-align:center`,
+  upper: `left:${M}px;right:${M}px;top:${Math.round(H * 0.2)}px;text-align:center`,
+  center: `left:${M}px;right:${M}px;top:42%;text-align:center`,
+  lower: `left:${M}px;right:${M}px;bottom:${Math.round(H * 0.22)}px;text-align:center`,
+  bottom: `left:${M}px;right:${M}px;bottom:${Math.round(H * 0.13)}px;text-align:center`,
+  right: `right:${M}px;top:${Math.round(H * 0.2)}px;text-align:right`, left: `left:${M}px;top:${Math.round(H * 0.2)}px;text-align:left`,
+  topright: `right:${M}px;top:${Math.round(H * 0.09)}px;text-align:right`, topleft: `left:${M}px;top:${Math.round(H * 0.09)}px;text-align:left`,
+} : {
+  right: `right:${M}px;top:${Math.round(H * 0.28)}px;text-align:right`, left: `left:${M}px;top:${Math.round(H * 0.28)}px;text-align:left`,
+  top: `left:0;right:0;top:${Math.round(H * 0.06)}px;text-align:center`, upper: `left:0;right:0;top:${Math.round(H * 0.18)}px;text-align:center`,
+  bottom: `left:0;right:0;bottom:${Math.round(H * 0.08)}px;text-align:center`, lower: `left:0;right:0;bottom:${Math.round(H * 0.2)}px;text-align:center`,
+  topright: `right:${M}px;top:${Math.round(H * 0.075)}px;text-align:right`, topleft: `left:${M}px;top:${Math.round(H * 0.075)}px;text-align:left`,
+  center: "left:0;right:0;top:40%;text-align:center",
+};
+
+/* ---------- titles ---------- */
+const titles = [];
+for (const s of SC) for (const T of s.titles || []) {
+  const d = document.createElement("div"), he = isHe(T.text), sch = T.scheme || "ink";
+  d.className = `ttl ${he ? "he" : "en"} ${sch}`;
+  d.style.cssText = (POS[T.pos || (PORTRAIT ? "top" : "right")] || POS.center) + `;font-size:${T.size || (PORTRAIT ? 170 : 180)}px;color:${sch === "cream" || sch === "plain" ? P.ink : P.cream};` + (T.css || "");
+  d.innerHTML = `<span class="box">${T.text.split(" ").map((w) => `<span class="m"><span>${w}</span></span>`).join(" ")}</span>`;
+  s.ov.appendChild(d);
+  titles.push({ ...T, he, scene: s, el: d, box: d.querySelector(".box"), words: [...d.querySelectorAll(".m>span")], anim: T.anim || "slam" });
+}
+function drawTitle(T, t) {
+  const lt = t - T.t0, out = t - T.t1;
+  if (lt < 0 || out > 0.3) { T.el.style.visibility = "hidden"; return; }
+  T.el.style.visibility = "visible";
+  T.words.forEach((w, i) => {
+    const st = lt - i * 0.07; let y = 0, s = 1, o = 1;
+    if (T.anim === "slam") { const p = E.outExpo(clamp(st / 0.35)); y = 115 * (1 - p); s = 1.25 - 0.25 * p; }
+    else if (T.anim === "impact") { const p = E.outExpo(clamp(st / 0.28)); s = 2.2 - 1.2 * p; o = clamp(st / 0.08); }
+    else if (T.anim === "slow") { const p = E.outCubic(clamp(st / 0.9)); y = 40 * (1 - p); o = p; }
+    else if (T.anim === "split") { const p = E.outExpo(clamp(st / 0.3)); y = (i % 2 ? -1 : 1) * 120 * (1 - p); }
+    // "reveal": words stay put; the box wipe below IS the reveal (no empty box frames)
+    w.style.transform = `translateY(${y}%) scale(${s})`; w.style.opacity = o;
+  });
+  const drift = 1 + (T.anim === "impact" || T.anim === "reveal" ? 0.04 : 0.02) * clamp(lt / 6);
+  let by = 0, op = 1; if (out > 0) { const p = E.inCubic(clamp(out / 0.3)); by = -60 * p; op = 1 - p; }
+  const wipe = T.anim === "reveal" ? 0.45 : 0.25, k = (1 - E.outExpo(clamp(lt / wipe))) * 100;
+  // wipe runs in reading direction: Hebrew from the right, Latin from the left
+  T.box.style.clipPath = T.anim === "impact" || T.anim === "split" ? "none" : T.he ? `inset(0 0 0 ${k}%)` : `inset(0 ${k}% 0 0)`;
+  T.el.style.transform = `translateY(${by}px) scale(${drift})`; T.el.style.opacity = op;
+}
+
+/* ---------- components: reusable benefit-video overlays (overlay.component) ---------- */
+const esc = (s) => String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+const COMP = {
+  // {component:"price", amount:"129", currency:"₪", sub:"לחודש"}  digits in Anton, currency sign in Heebo
+  price: (o) => ({ html: `<div style="display:inline-flex;flex-direction:column;align-items:center"><div class="c-price"><span class="n">${esc(o.amount)}</span><span class="s">${esc(o.currency || "₪")}</span></div>${o.sub ? `<span class="c-sub">${esc(o.sub)}</span>` : ""}</div>` }),
+  url: (o) => ({ html: `<span class="c-url">${esc(o.text)}</span>` }),
+  cta: (o) => ({ html: `<span class="c-cta ${o.red ? "red" : ""}">${esc(o.text)}</span>` }),
+  // {component:"badge", text:"LIVE", kind:"live", switchAt:12.3, switchText:"REC", switchKind:"rec"}
+  badge: (o) => ({ html: `<span class="c-badge ${o.kind || "live"}"><i></i><b>${esc(o.text || "LIVE")}</b></span>`,
+    update(el, t) { if (o.switchAt == null) return; const b = el.querySelector(".c-badge"), on = t >= o.switchAt; b.className = `c-badge ${on ? o.switchKind || "rec" : o.kind || "live"}`; b.querySelector("b").textContent = on ? o.switchText || "REC" : o.text || "LIVE"; b.querySelector("i").style.opacity = Math.floor(t * 2) % 2 ? 1 : 0.35; } }),
+  // {component:"feed", chip:"הפיד", who:"חבר/ת ספרטה", text:"הנה מה שבניתי", replies:[{who:"גיא", text:"...", at:9.2}]}
+  feed: (o) => ({ html: `<div class="c-feed"><span class="chip">${esc(o.chip || "")}</span><div class="who"><i></i>${esc(o.who)}</div><div class="txt">${esc(o.text)}</div><div class="shot"></div>${(o.replies || []).map((r) => `<div class="rep" data-at="${r.at}"><b>${esc(r.who)}</b>${esc(r.text)}</div>`).join("")}</div>`,
+    update(el, t) { el.querySelectorAll(".rep").forEach((r) => { const st = t - +r.dataset.at; r.style.visibility = st >= 0 ? "visible" : "hidden"; r.style.transform = `translateY(${(1 - E.outExpo(clamp(st / 0.3))) * 40}px)`; }); } }),
+  // {component:"terminal", title:"CLAUDE CODE", cmd:"~/sparta $ claude", prompt:"התקן את הסקיל: עריכת וידאו", type0, type1, bar0, bar1, stamp, stampText:"✓ מותקן", rtl:true}
+  terminal: (o) => ({ html: `<div class="c-term"><div class="bar"><span class="dot r"></span><span class="dot"></span><span class="dot"></span><span class="name">${esc(o.title || "CLAUDE CODE")}</span></div>
+      <div class="body"><div class="l1">${esc(o.cmd || "$ claude")}</div><div class="l2" dir="${o.rtl === false ? "ltr" : "rtl"}"><span class="tx"></span><span class="caret"></span></div><div class="pbar"><div class="pfill"></div></div><div class="stamp">${esc(o.stampText || "✓")}</div></div></div>`,
+    update(el, t) {
+      const chars = [...(o.prompt || "")], n = Math.round(chars.length * clamp((t - o.type0) / ((o.type1 ?? o.type0 + 1) - o.type0)));
+      el.querySelector(".tx").textContent = chars.slice(0, n).join("");
+      el.querySelector(".caret").style.visibility = (t < (o.type1 ?? 0) || Math.floor(t * 3) % 2 === 0) && (o.stamp == null || t < o.stamp) ? "visible" : "hidden";
+      const bar = el.querySelector(".pbar"); bar.style.visibility = o.bar0 != null && t >= o.bar0 ? "visible" : "hidden";
+      el.querySelector(".pfill").style.width = 100 * clamp((t - o.bar0) / ((o.bar1 ?? o.bar0 + 1) - o.bar0)) + "%";
+      const st = t - (o.stamp ?? 1e9), sp = el.querySelector(".stamp"); sp.style.visibility = st >= 0 ? "visible" : "hidden";
+      if (st >= 0) { const p = E.outExpo(clamp(st / 0.18)); sp.style.transform = `translateX(-50%) rotate(-9deg) scale(${2.4 - 1.4 * p})`; sp.style.opacity = clamp(st / 0.05); }
+    } }),
+  // {component:"chat", tabs:["ChatGPT","Claude"], active:1, q:"איזה שיעור מתאים לי?", qAt, typingAt, replyAt, replyTitle, replySub, link, linkAt}
+  // Product names as TYPE only: never draw real product logos.
+  chat: (o) => ({ html: `<div class="c-chat"><div class="tabs">${(o.tabs || []).map((x, i) => `<div class="tab ${i === o.active ? "on" : ""}">${esc(x)}</div>`).join("")}</div>
+      <div class="msgs"><div class="q"></div><div class="dots"><i></i><i></i><i></i></div>
+      <div class="reply"><div class="rt">${esc(o.replyTitle || "")}</div><div class="rs">${esc(o.replySub || "")}</div>${o.link ? `<div class="link"><span class="url">${esc(o.link)}</span></div>` : ""}</div></div></div>`,
+    update(el, t) {
+      const q = el.querySelector(".q"), chars = [...(o.q || "")], n = Math.round(chars.length * clamp((t - o.qAt) / 0.6));
+      q.textContent = chars.slice(0, n).join(""); q.style.visibility = t >= o.qAt ? "visible" : "hidden";
+      const dots = el.querySelector(".dots"); dots.style.display = t >= o.typingAt && t < o.replyAt ? "flex" : "none";
+      dots.querySelectorAll("i").forEach((d, i) => (d.style.transform = `translateY(${Math.sin(t * 12 - i) * 6}px)`));
+      const r = el.querySelector(".reply"), st = t - o.replyAt; r.style.display = st >= 0 ? "block" : "none"; r.style.transform = `translateY(${(1 - E.outExpo(clamp(st / 0.35))) * 60}px)`;
+      const l = el.querySelector(".link"); if (l) l.style.visibility = t >= (o.linkAt ?? o.replyAt) ? "visible" : "hidden";
+    } }),
+  // {component:"clock", from:9, ticks:[t1,t2,...]}  "09:00" that flips to the next hour on each tick
+  clock: (o) => ({ html: `<span class="c-clock"><span class="hh" style="display:inline-block"></span></span>`,
+    update(el, t) { const done = (o.ticks || []).filter((x) => t >= x), hh = el.querySelector(".hh"), last = done[done.length - 1]; hh.textContent = String(((o.from ?? 9) + done.length) % 24).padStart(2, "0") + ":00"; const k = last == null ? 1 : E.outExpo(clamp((t - last) / 0.18)); hh.style.transform = `translateY(${(1 - k) * -40}%) scaleY(${0.6 + 0.4 * k})`; } }),
+};
+
+/* ---------- overlays: any HTML or a component. {html|component, css, size, t0, t1?, anim: slide|slideR|rise|pop|type|none, exit: fade|slide|drop} ---------- */
+const overlays = [];
+for (const s of SC) for (const o of s.overlays || []) {
+  const c = o.component ? COMP[o.component]?.(o) : null;
+  if (o.component && !c) console.error("unknown component " + o.component);
+  const d = document.createElement("div"); d.className = "ovl"; d.style.cssText = (o.size ? `font-size:${o.size}px;` : "") + (o.css || ""); d.innerHTML = c ? c.html : o.html || "";
+  s.ov.appendChild(d); overlays.push({ ...o, el: d, scene: s, upd: c?.update });
+}
+function drawOverlay(O, t) {
+  const st = t - O.t0, q = O.t1 != null ? clamp((t - O.t1) / 0.22) : 0, on = st >= 0 && q < 1;
+  O.el.style.visibility = on ? "visible" : "hidden"; if (!on) return;
+  const p = E.outExpo(clamp(st / 0.35)), qx = E.inCubic(q);
+  let tr = "none";
+  if (O.anim === "slide") tr = `translateX(${-900 * U * (1 - p)}px)`; else if (O.anim === "slideR") tr = `translateX(${900 * U * (1 - p)}px)`;
+  else if (O.anim === "rise") tr = `translateY(${80 * U * (1 - p)}px)`; else if (O.anim === "pop" || !O.anim) tr = `scale(${1.8 - 0.8 * p})`;
+  if (O.anim === "type") { const k = E.outCubic(clamp(st / 0.75)); O.el.style.clipPath = `inset(0 0 0 ${(1 - k) * 100}%)`; }
+  if (q > 0) tr += O.exit === "slide" ? ` translateX(${-600 * U * qx}px)` : O.exit === "drop" ? ` translateY(${200 * U * qx}px)` : "";
+  O.el.style.transform = tr; O.el.style.opacity = clamp(st / 0.06) * (1 - q);
+  O.upd?.(O.el, t);
+}
+
+/* ---------- particles for still scenes: scene.particles = {kind: paper|ember|dust, count} ---------- */
+function drawParticles(s, t) {
+  const pc = s.particles; if (!pc) return; const x = s.fx, r = rng(501 + (s.id || "").length * 13), n = pc.count ?? 40, lt = t - s.in;
+  for (let i = 0; i < n; i++) {
+    const x0 = r() * W, y0 = r() * H, sp = (pc.kind === "ember" ? -1 : 1) * (40 + r() * 90) * U, sz = (pc.kind === "paper" ? 18 + r() * 26 : 3 + r() * 6) * U, ph = r() * 6.28;
+    const y = ((y0 + sp * lt) % H + H) % H, xx = x0 + Math.sin(lt * 1.3 + ph) * 30 * U;
+    x.save(); x.translate(xx, y); x.rotate(lt * (r() - 0.5) * 3 + ph); x.globalAlpha = pc.kind === "dust" ? 0.35 : 0.85;
+    x.fillStyle = pc.kind === "ember" ? P.red : pc.kind === "dust" ? P.cream : P.cream;
+    if (pc.kind === "paper") { x.fillRect(-sz / 2, -sz * 0.35, sz, sz * 0.7); x.strokeStyle = P.ink; x.lineWidth = 2 * U; x.strokeRect(-sz / 2, -sz * 0.35, sz, sz * 0.7); }
+    else { x.beginPath(); x.arc(0, 0, sz, 0, 7); x.fill(); }
+    x.restore();
+  }
+}
+
+/* ---------- transitions INTO each scene (scene.tin), centred on scene.in. Full-black never exceeds ~0.1 s ---------- */
+const coverEl = $("#cover"); coverEl.width = W; coverEl.height = H;
+const cov = coverEl.getContext("2d"), bandsEl = $("#bands"), flash = $("#flash");
+const NB = PORTRAIT ? 20 : 16, BI = Math.round(Math.max(W, H) * 0.22); bandsEl.style.inset = `-${BI}px`;
+const bands = [...Array(NB)].map(() => { const d = document.createElement("div"); bandsEl.appendChild(d); return d; });
+function drawTrans(t) {
+  cov.clearRect(0, 0, W, H); bandsEl.style.visibility = "hidden"; let fl = 0;
+  for (const [si, s] of SC.entries()) {
+    if (!s.in) continue; const d = t - s.in;
+    if ((s.tin === "slice" || s.tin === "diag") && d > -0.25 && d < 0.32) {           // blade bands sweep across and off
+      bandsEl.style.visibility = "visible"; bandsEl.style.transform = s.tin === "diag" ? `rotate(${PORTRAIT ? -24 : -18}deg)` : "none";
+      bands.forEach((b, i) => { const bh = (H + 2 * BI) / NB; b.style.top = i * bh + "px"; b.style.height = bh + 1 + "px"; b.style.background = i % 4 === 1 ? P.red : P.ink;
+        const off = ((i * 5) % NB) / NB * 0.08; const x = d < 0 ? 110 - 110 * E.outExpo(clamp((d + 0.25 - off) / 0.17)) : -110 * E.inOutCubic(clamp((d - off) / 0.22)); b.style.transform = `translateX(${x}%)`; });
+    }
+    if (s.tin === "splat" && d > -0.28 && d < 0.3) {                                   // ink blots cover then drain (values from the community short: no black > 0.03 s)
+      const r = rng(77 + si), k = d < 0 ? E.outCubic(clamp((d + 0.28) / 0.26)) : 1 - E.outCubic(clamp(d / 0.3)); cov.fillStyle = P.ink;
+      for (let i = 0; i < 46; i++) { const x = r() * W, y = r() * H, rr = (60 + r() * 260) * U * k * 0.95; cov.beginPath(); cov.arc(x, y, rr, 0, 7); cov.fill();
+        for (let j = 0; j < 5; j++) { const a = r() * 7, dd = rr * (1 + r() * 0.6); cov.beginPath(); cov.arc(x + Math.cos(a) * dd, y + Math.sin(a) * dd, rr * 0.14 * r(), 0, 7); cov.fill(); } }
+    }
+    if (s.tin === "halftone" && d > -0.3 && d < 0.35) {                                 // screentone dots grow and shrink; image stays visible between dots
+      const p = d < 0 ? E.inOutCubic(clamp((d + 0.3) / 0.3)) : 1 - E.inOutCubic(clamp(d / 0.35)); cov.fillStyle = P.ink; const g = 36 * U;
+      for (let y = 0; y < H + g; y += g) for (let x = 0; x < W + g; x += g) { const k = clamp(p * 1.6 - (x / W) * 0.6); if (k > 0) { cov.beginPath(); cov.arc(x, y, g * 0.56 * k, 0, 7); cov.fill(); } }
+    }
+    if (s.tin === "zoom" && d > -0.18 && d < 0.12) {                                   // zoom-through: outgoing camera rushes in (see camera()), ink iris closes then opens
+      const k = d < 0 ? E.inCubic(clamp((d + 0.18) / 0.18)) : 1 - E.outCubic(clamp(d / 0.12));
+      cov.fillStyle = P.ink; cov.beginPath(); cov.rect(0, 0, W, H); cov.arc(W / 2, H / 2, Math.max(1, (1 - k) * Math.hypot(W, H) / 2), 0, 7, true); cov.fill("evenodd");
+    }
+    if (s.tin === "burst" && d > -0.2 && d < 0.45) fl = Math.max(fl, d < 0 ? E.inCubic(clamp((d + 0.2) / 0.2)) : 1 - E.outCubic(clamp(d / 0.45)));
+    if (s.tin === "white") { const hold = (s.pre || 0.3) - 0.25; if (d > -0.4 && d < hold + 0.5) fl = Math.max(fl, d < 0 ? E.inOutCubic(clamp((d + 0.4) / 0.4)) : d < hold ? 1 : 1 - E.inOutCubic(clamp((d - hold) / 0.5))); }
+    if (s.tin === "through" && d > -0.12 && d < 0.1) fl = Math.max(fl, 0.2 * (1 - Math.abs(d) / 0.12));
+  }
+  flash.style.opacity = fl;
+}
+
+/* ---------- camera: scene.cam = [kind, scaleFrom, scaleTo, [x%,y%] from, [x%,y%] to]; offsets are clamped so the art always covers the frame ---------- */
+function camera(s, t) {
+  const [, s0, s1, p0, p1] = s.cam || ["push", 1, 1.08, [0, 0], [0, 0]], p = E.inOutCubic(clamp((t - s.in) / (s.out - s.in)));
+  let sc = SM.lerp(s0, s1, p);
+  const nx = SC[SC.indexOf(s) + 1]; if (nx && nx.tin === "zoom") sc *= 1 + 0.9 * E.inCubic(clamp((t - (s.out - 0.2)) / 0.2));  // push-through into the next scene
+  const lim = Math.max(0, (sc - 1) / 2 * 100 - 0.2), cx = clamp(SM.lerp(p0[0], p1[0], p), -lim, lim), cy = clamp(SM.lerp(p0[1], p1[1], p), -lim, lim);
+  return `translate(${cx}%,${cy}%) scale(${sc})`;
+}
+
+/* ---------- events: {t, type, gain?, shake?: px, neg?: true} ---------- */
+const EV = TL.ev || [];
+function shakeAt(t) { let x = 0, y = 0; for (const e of EV) if (e.shake) { const k = SM.shake(t, e.t, 0.32, e.shake * U, Math.round(e.t * 10)); x += k.x; y += k.y; } return [x, y]; }
+
+await SM.film({
+  dur: TL.total, w: W, h: H, fonts: ["700 100px Karantina", "400 100px Anton", "900 40px Heebo", "800 40px Heebo", "800 30px 'JetBrains Mono'"],
+  setup: () => Promise.all([...SC.filter((s) => s.img).map((s) => s.img.decode().catch(() => console.error("image failed " + s.kf))),
+    ...SC.filter((s) => s.vid).map((s) => new Promise((r) => { if (s.vid.readyState >= 2) return r(); s.vid.onloadeddata = r; s.vid.onerror = () => { console.error("video failed " + s.clip); r(); }; setTimeout(r, 15000); }))]),
+  render: async (t) => {
+    const cur = sceneAt(t), lt = t - cur.in;
+    SC.forEach((s) => (s.el.style.display = s === cur ? "block" : "none"));
+    cur.camEl.style.transform = camera(cur, t);
+    cur.el.style.opacity = cur.tin === "black" ? String(clamp((lt - ((cur.pre || 1) - 0.3)) / 0.6)) : "1";
+    // clip timing: clipFrom = start offset in the clip (s), clipUse = seconds of clip to use (cut bad tails); slowed to fit the scene, never sped up
+    if (cur.vid) { const from = cur.clipFrom || 0, use = cur.clipUse || (cur.vid.duration || 5) - from, rate = clamp(use / (cur.out - cur.in), 0.5, 1); await SM.seekVideo(cur.vid, from + Math.min(use - 0.04, lt * rate)); }
+    cur.fx.clearRect(0, 0, W, H);
+    if (cur.speed) { const sp = cur.speed; SM.speedLines(cur.fx, sp.cx ?? W / 2, sp.cy ?? H / 2, { t, seed: sp.seed ?? 3, count: sp.count ?? 70, inner: (sp.inner ?? 500) * U, outer: Math.hypot(W, H), color: sp.color || "rgba(12,11,11,.3)", width: 8 * U }); }
+    drawParticles(cur, t);
+    titles.forEach((T) => T.scene === cur && drawTitle(T, t)); overlays.forEach((O) => O.scene === cur && drawOverlay(O, t)); drawTrans(t);
+    const [sx, sy] = shakeAt(t); stage.style.transform = `translate(${sx}px,${sy}px)`;
+    stage.style.filter = EV.some((e) => e.neg && t >= e.t && t < e.t + 1 / FPS) ? "grayscale(1) contrast(3) invert(1)" : "none";  // 1-frame negative flash
+    document.body.style.opacity = t > TL.total - 0.4 ? String(clamp((TL.total - t) / 0.4)) : "1";
+  },
+});
+})();
+</script>
+</body>
+</html>

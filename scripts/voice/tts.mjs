@@ -1,0 +1,78 @@
+#!/usr/bin/env node
+// Narration with Gemini 3.8 Flash TTS: one WAV per line, trimmed, measured, and (optionally) fitted to a target length.
+//   node tts.mjs lines.json [--voice Charon] [--out vo] [--takes 2] [--fit 22] [--max-pause 0.35] [--timeline timeline.json] [--only L03,L05]
+// Needs GEMINI_API_KEY (model: GEMINI_TTS_MODEL or gemini-3.8-flash-tts). Costs cents.
+// lines.json: [{ "id": "L01", "text": "…", "style": "epic manga trailer, low, confident" }, ...]  (or {"voice": "Charon", "lines": [...]})
+// Output: <out>/<id>.wav (trimmed, 24 kHz mono), <out>/dur.json, and "dur" written back into lines.json.
+// --fit <s>  TTS runs long (lab: +40% on a 25 s short). Recipe, in order: (1) re-take every line with a brisker delivery
+//            ("brisk trailer pace, minimal pauses") and keep the shortest clean take; (2) cap internal pauses (--max-pause);
+//            (3) speed up with atempo, at most 1.1x (transparent on Charon). If still long: shorten the script, don't go faster.
+// --timeline writes each clip's duration into matching vo[] entries ({file:"vo/L01.wav"}), so the timeline knows real lengths.
+// Hebrew voices that worked: Charon (epic, warm; won a 4-voice listening test), Sulafat (warm storyteller).
+// After generating, run check.mjs to transcribe every line back and compare it with the script.
+import fs from "node:fs"; import path from "node:path"; import os from "node:os"; import { execFileSync, spawnSync } from "node:child_process";
+const a = process.argv.slice(2), opt = (k, d) => { const i = a.indexOf("--" + k); return i >= 0 ? a[i + 1] : d; };
+if (!a[0]) { console.error("usage: node tts.mjs lines.json [--voice Charon] [--fit 22] [--timeline timeline.json]"); process.exit(1); }
+const KEY = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY; if (!KEY) { console.error("set GEMINI_API_KEY"); process.exit(1); }
+const MODEL = process.env.GEMINI_TTS_MODEL || "gemini-3.8-flash-tts";
+const lfile = path.resolve(a[0]), base = path.dirname(lfile), J = JSON.parse(fs.readFileSync(lfile, "utf8"));
+const LINES = Array.isArray(J) ? J : J.lines, VOICE = opt("voice", (!Array.isArray(J) && J.voice) || "Charon");
+const outDir = path.resolve(base, opt("out", "vo")); fs.mkdirSync(outDir, { recursive: true });
+const only = opt("only") ? opt("only").split(",") : null, TAKES = +opt("takes", 1), FIT = opt("fit") ? +opt("fit") : null, MAXP = opt("max-pause");
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tts-"));
+
+function extract(res) {
+  if (res.output_audio?.data) return res.output_audio.data;
+  const blocks = [...(res.outputs || res.output || []), ...(res.steps || []).flatMap((s) => s.content || [])];
+  const b = blocks.find((x) => x && x.data && (!x.type || x.type === "audio" || String(x.mime_type || "").startsWith("audio"))); return b?.data;
+}
+async function speak(text, style) {
+  const block = { type: "text", text }; if (style) block.annotations = [{ type: "speech_metadata", style }];
+  const body = { model: MODEL, input: [{ type: "user_input", content: [block] }], response_format: { type: "audio", mime_type: "audio/wav", sample_rate: 24000 }, generation_config: { speech_config: [{ voice: VOICE }] } };
+  for (let tr = 0; tr < 4; tr++) {
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", { method: "POST", headers: { "x-goog-api-key": KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (r.ok) { const d = extract(await r.json()); if (d) return Buffer.from(d, "base64"); }
+    else if (![429, 500, 502, 503, 504].includes(r.status)) throw new Error(`TTS HTTP ${r.status}: ${(await r.text()).slice(0, 300)}`);
+    await new Promise((s) => setTimeout(s, 2000 * 2 ** tr));
+  }
+  throw new Error("TTS failed after retries");
+}
+const dur = (f) => +spawnSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f], { encoding: "utf8" }).stdout.trim();
+function clean(src, dst, tempo = 1) { // trim head/tail silence, optionally cap inner pauses, optionally speed up
+  const f = ["silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04", "areverse", "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.08", "areverse"];
+  if (MAXP) f.push(`silenceremove=stop_periods=-1:stop_duration=${MAXP}:stop_threshold=-45dB:stop_silence=${MAXP}`);
+  if (tempo !== 1) f.push(`atempo=${tempo.toFixed(4)}`);
+  execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-i", src, "-af", f.join(","), "-ar", "24000", "-ac", "1", dst]);
+}
+async function takeLine(l, style, n) { // n takes, keep the shortest (fastest clean delivery)
+  let best = null;
+  for (let k = 0; k < n; k++) {
+    const raw = path.join(tmp, `${l.id}_${k}.wav`), cl = path.join(tmp, `${l.id}_${k}_c.wav`);
+    fs.writeFileSync(raw, await speak(l.text, style)); clean(raw, cl); const d = dur(cl);
+    if (!best || d < best.d) best = { f: cl, raw, d };
+  }
+  return best;
+}
+const todo = LINES.filter((l) => !only || only.includes(l.id));
+const got = {};
+await Promise.all(todo.map(async (l) => { got[l.id] = await takeLine(l, l.style, TAKES); console.log(`${l.id}  ${got[l.id].d.toFixed(2)} s`); }));
+const total = () => LINES.reduce((s, l) => s + (got[l.id]?.d ?? l.dur ?? 0), 0);
+let tempo = 1;
+if (FIT && total() > FIT) {
+  console.log(`total ${total().toFixed(2)} s > fit ${FIT} s: re-taking with a brisker delivery (2 takes/line, keep shortest)`);
+  await Promise.all(todo.map(async (l) => { const b = await takeLine(l, `${l.style ? l.style + ", " : ""}brisk trailer pace, minimal pauses between phrases`, 2); if (b.d < got[l.id].d) got[l.id] = b; }));
+  console.log(`  now ${total().toFixed(2)} s`);
+  if (total() > FIT) { tempo = Math.min(1.1, total() / FIT); console.log(`  atempo ${tempo.toFixed(3)}x (max 1.1)`); }
+}
+const D = fs.existsSync(path.join(outDir, "dur.json")) ? JSON.parse(fs.readFileSync(path.join(outDir, "dur.json"), "utf8")) : {};
+for (const l of todo) { const o = path.join(outDir, `${l.id}.wav`); clean(got[l.id].raw, o, tempo); D[l.id] = +dur(o).toFixed(3); l.dur = D[l.id]; }
+fs.writeFileSync(path.join(outDir, "dur.json"), JSON.stringify(D, null, 1));
+fs.writeFileSync(lfile, JSON.stringify(J, null, 1));
+const sum = Object.values(D).reduce((s, x) => s + x, 0);
+console.log(`voice ${VOICE}: ${todo.length} line(s) -> ${outDir}  total ${sum.toFixed(2)} s${FIT ? `  (fit ${FIT} s: ${sum <= FIT + 0.05 ? "OK" : "STILL LONG — shorten the script"})` : ""}`);
+if (opt("timeline")) {
+  const tf = path.resolve(opt("timeline")), T = JSON.parse(fs.readFileSync(tf, "utf8")); let n = 0;
+  for (const v of T.vo || []) { const id = path.basename(v.file || "", ".wav"); if (D[id] != null) { v.dur = D[id]; n++; } }
+  fs.writeFileSync(tf, JSON.stringify(T, null, 1)); console.log(`timeline: wrote dur into ${n} vo entr${n === 1 ? "y" : "ies"} (place lines with t0; next line starts after t0+dur)`);
+}
+fs.rmSync(tmp, { recursive: true, force: true });
