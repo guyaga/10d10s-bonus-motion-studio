@@ -29,7 +29,7 @@ Push-in on eyes and decisions; pull-back for reveals (hero arrival, phalanx); cr
 Slice (horizontal bands sweep across, `SM.drawSlice`), diagonal blade (`SM.bladeClip`), ink splatter (`SM.splatPath`), halftone dissolve (dots grow to cover, then shrink), zoom-through (push into a dark area), burst (radial speed lines flash to white), hard cut to black or cream on a hit.
 
 ## 7. Type
-- Display: **Karantina 700** for Hebrew (ultra-condensed, reads like the reference), **Anton** for Latin. Body/labels: **Heebo** (Hebrew + Latin).
+- Display: **Karantina 700** for Hebrew slams (big sizes only, ≥100 px at 1080p), **Anton** for Latin. Labels/body: **Heebo 700–800**. Digits, prices and ₪ never in Karantina (its 3 reads like ʒ): set them in Heebo as fixed LTR runs (the `price` component, `SM.runsRTL`). Speech balloons: Secular One, shouts in a burst balloon with Karantina (references/directing.md §6b). Never Assistant (references/hebrew-type.md); lay out for right-to-left reading.
 - One idea per screen; 1–5 words per title. Minimum readable size about 34 px at 1080p, titles 110–220 px.
 - Hebrew is RTL: set `dir="rtl"`, mind punctuation at line ends, keep Latin words (AI, ChatGPT) in Latin.
 - Hold rule: characters ÷ 4.5 + 1.5 s after the title lands.

@@ -15,11 +15,14 @@ SM.film({
   dur: 42.5,
   images: { storm: "kf/storm.png", eyes: "kf/eyes.png" },
   videos: { oracle: "clips/oracle-eyes.mp4" },          // all-intra encodes only (see below)
-  fonts: ["700 120px Karantina", "400 40px Heebo"],      // checked; logs FONT NOT LOADED if missing
+  fonts: [{ font: "400 120px 'Suez One'", he: true }, "400 40px Heebo"], // checked; logs FONT NOT LOADED if missing
   setup(a) { /* build DOM, canvases */ },
   async render(t, a) { /* draw frame t */ },
 });
 ```
+
+## Two formats
+A page is two-format when `?ar=16x9|9x16` changes only layout: `DUR`, the schedule and the audio are format-independent. Call `SM.format({ native })` before `SM.film` (it sets the size), take per-format values from `SM.pick`, and see `references/formats.md` for the helpers, layout patterns and the render/mux/compare commands.
 
 ## Determinism rules (why they matter)
 Frames render out of order and in parallel workers. Anything that depends on the previous frame, the clock or unseeded randomness makes each worker disagree and the film flickers or jumps at segment joins.
@@ -49,3 +52,38 @@ node scripts/render.mjs film/index.html --fps 30 --workers 3 # full film
 node scripts/mux.mjs film/out/video.mp4 film/audio/mix.wav film/<name>.mp4 --fps 30 --grain 2
 ```
 Measured: about 0.04–0.15 s per 1080p frame with 3 workers on a GPU machine. If GPU flags fail, `--cpu` works but is roughly 10× slower. Draw film grain with `--grain` at mux time, never in the page: grain makes every frame incompressible and slow.
+
+## Page gotchas (from the catalog samples)
+- Name your drawing function `draw` (or anything but `render`): `SM.film` owns `window.render`. It guards the recursion now, but a global `render` still confuses readers of the code.
+- List every font weight you draw on a canvas in `SM.film({fonts})`, e.g. `"700 46px Heebo"`; unlisted weights fall back on the first frames. Mark faces that must carry Hebrew: `{ font: "800 96px Heebo", he: true }`.
+- `render.mjs --every` writes stills as `out/stills/s_000_0.00s.jpg` (index + time), not frame numbers.
+- A shared schedule for picture and sound: put event times (typing, plate sweeps, landings) in one `script.js` / ESM module that both the page (`<script src>`) and your audio script (`import`) read, so every hit lands on its frame.
+- `destination-out` cuts go through to the scene under the canvas; do cut-outs in their own offscreen canvas.
+- A schedule that both the page and Node must read: if the page loads it as a classic `<script src="line.js">` (setting `window.X`), load the same file in Node with `vm.runInThisContext(fs.readFileSync("line.js","utf8"))` and read `globalThis.X` — no bundler, no ESM/classic mismatch.
+- Eased clip-rect reveals: ease the rect's position and its width with the SAME eased value, or the window slides the wrong way (the middle of the word appears first).
+- Hebrew + digits in canvas: a hyphen or dot between Hebrew and a number can land on the wrong side ("מ-15.10"), and "39 ₪" renders as "₪ 39". Lay mixed lines out with `SM.runsRTL` (numbers, prices, times and dates as their own LTR runs) or use words ("15 באוקטובר").
+- Pills, buttons and chips: size them with `SM.badge` from the measured text (padding ≈0.9 em sideways, 0.5 em vertically). Guessed widths overflowed in several samples.
+- `destination-in` per `fill()` keeps only that one sub-path and wipes everything else on the canvas (a town layer rendered flat black). Draw the whole silhouette into its own canvas first, then mask with one `drawImage`.
+- Canvas text state persists on a reused context: `letterSpacing`, shadows and `direction` leak into the next reveal. `SM.runsRTL`/`SM.badge` reset them; reset them yourself elsewhere.
+- Clamp before geometry: anything computed from a spring or a `t − t0` before its trigger can go negative (`ctx.arc` throws IndexSizeError on a negative radius).
+- Explainer/lesson hook structure that worked (M-22): question → the bad habit as a character ("the suspect") → 3 evidence gags → verdict → answer strip + CTA. Leave a free band for the answer strip from the start; don't let the end card cover the evidence.
+
+## Helpers in motion.js (added from the catalog samples)
+| Helper | For |
+|---|---|
+| `SM.path(pts)` → `{len, at(s), tangent(s)}` | resampled polylines (index clamped, so no NaN tip in the last frames) |
+| `SM.curveTime(path, {slow})` | pen timing: fast on straights, slow into curves (one-line drawing) |
+| `SM.writeOn(ctx, path, p, {width, wobble, seed, t, boilFps, timing})` | stroke draw-on with hand wobble; returns the tip for a nib/marker sprite |
+| `SM.revealRTL(ctx, text, x, y, p, {font, stroke, feather})` | Hebrew right-to-left text reveal; `stroke` = same-colour outline (marker look); returns the reveal front x |
+| `SM.stamp(label, {erode})` + `SM.stampSlam(t, t0)` | rubber stamp canvas (own canvas, eroded) + slam scale; CTA stamps erode ≤ 0.15 |
+| `SM.gold(ctx, y0, y1, off)` + `SM.sheen(ctx, x0, x1, p)` | deco gold gradient + a shine sweep (draw the glyphs twice; source-atop fails on opaque canvases) |
+| `SM.tone(ctx, x, y, w, h, {cell, amt(u,v)})` | gradient halftone (dot size as a function of position), one batched path |
+| `SM.paperPattern(ctx, hex, {seed})` | seamless paper texture (blobs wrap ±size, so no tiling grid) |
+| `SM.iso.project / box / face / shadow` | isometric scenes; `face()` sets a transform so signage sits flat on a wall |
+| `SM.depthScale(z, c, F)` | one-point perspective tunnels (M-19): scale = F / (z − c); draw the final scene at the last layer's depth |
+| `SM.camKeys([[t,x,y,s,cut?],…])` | camera keys where some are hard cuts and the rest ease |
+| `SM.remap(t, {...})` + `SM.drawVideoBlended(...)` | stretch one 5 s AI clip over an 8–10 s film (see generative.md §3b) |
+| `SM.runsRTL(ctx, runs, x, y, {font, color, gap, align, measure, reveal})` | one line of Hebrew + fixed-LTR runs (numbers, prices, times, dates) laid out right→left in reading order; each run may carry its own font/colour; returns `{x0, x1, w, parts}` so the next element is placed from measured widths; `reveal` opens it from the right |
+| `SM.price("129", {curFont, curScale, before})` | a price run for `runsRTL`: "129 ₪" on screen (₪ right of the digits, ~0.75×); `before:true` → "₪129". Set the ₪ in Heebo/Rubik/Secular One, never Alef/Suez One/Karantina |
+| `SM.badge(ctx, {text \| runs, font, x, y, align, padX, padY, radius, fill, stroke, color})` | pill / button / price chip sized from the measured text with generous padding (0.9 em × 0.5 em by default; `"24px"` for pixels); `y` is the vertical centre; returns the box |
+| `SM.ease.<name>` | a misspelt or missing ease throws `SM.ease.x does not exist. Valid eases: …` instead of a cryptic "not a function" |

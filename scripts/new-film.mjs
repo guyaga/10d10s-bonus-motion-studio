@@ -24,10 +24,12 @@ if (!["16:9", "9:16"].includes(aspect)) { console.error("--aspect must be 16:9 o
 const out = path.resolve(dest);
 if (fs.existsSync(out) && fs.readdirSync(out).length) { console.error(`destination ${out} is not empty; pick a new folder`); process.exit(1); }
 if (/[#%]/.test(out)) console.warn("warning: '#' or '%' in the path breaks ffmpeg; consider another folder name");
-const skip = new Set(["preview.jpg", "out", "node_modules"]);
+// TEMPLATE.md stays in the skill (read it there); asset folders (kf/, clips/, vo/) are created on demand by the gen/voice
+// scripts, so code-only films don't ship empty folders.
+const skip = new Set(["preview.jpg", "out", "node_modules", "TEMPLATE.md"]);
 fs.cpSync(path.join(TPL, name), out, { recursive: true, filter: (src) => !skip.has(path.basename(src)) });
 fs.cpSync(LIB, path.join(out, "lib"), { recursive: true });
-for (const d of ["kf", "clips", "vo", "audio", "out"]) fs.mkdirSync(path.join(out, d), { recursive: true });
+for (const d of ["audio", "out"]) fs.mkdirSync(path.join(out, d), { recursive: true });
 if (aspect === "9:16") {
   const v = path.join(out, "timeline-9x16.json"), t = path.join(out, "timeline.json");
   if (fs.existsSync(v)) fs.copyFileSync(v, t);

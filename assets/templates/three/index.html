@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>three film</title>
+<!-- Hebrew: display in Secular One (tech/UI) or Suez One (premium); supporting text in Heebo; never Assistant (references/hebrew-type.md) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Secular+One&family=Heebo:wght@300;600&display=swap">
+<style>
+  /* Page size comes from CONFIG via SM.film({w,h}) -> --W / --H. Never hard-code the size. */
+  html, body { margin: 0; background: #000; }
+  #stage { position: relative; width: var(--W, 1920px); height: var(--H, 1080px); overflow: hidden; }
+  #gl { position: absolute; inset: 0; }
+  .title { position: absolute; right: 8%; text-align: right; font: 400 96px 'Secular One', Heebo, sans-serif; color: #fff; white-space: nowrap; transform-origin: 100% 50%; } /* RTL: anchored right */
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="stage"><div id="gl"></div><div class="title" id="t1"></div></div>
+<script src="lib/motion.js"></script>
+<script type="module">
+/* ============================ CONFIG ============================
+   A 3D style spec (M-31, M-39, M-40…) tells you what to build here.
+   Rules that bit us:
+   - Everything is a function of t. Update EVERY object first, call composer.render() LAST
+     (a mesh changed after render shows one frame late, and on contact sheets shows the previous still).
+   - Colours written into ShaderMaterials / emissive values are LINEAR: after OutputPass converts to sRGB
+     a "subtle" 0.05 glow reads mid-grey. Subtle glows need ~0.005–0.01.
+   - Seed every random layout (SM.rng) so all render workers build the same scene.
+   - The first frame must already be lit: no near-black opening longer than ~0.2 s. */
+const CONFIG = {
+  w: 1920, h: 1080, dur: 6, seed: 42,
+  bloom: { strength: 0.35, radius: 0.5, threshold: 0.85 },   // set strength 0 to skip
+  exposure: 1.0,
+  title: { text: "כותרת", at: 3.2 },
+};
+/* ================================================================ */
+import * as THREE from "three";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+
+let renderer, composer, scene, camera, props = [];
+const T1 = document.getElementById("t1");
+
+function build() {
+  const W = CONFIG.w, H = CONFIG.h;
+  // preserveDrawingBuffer so the renderer's screenshots always see the last frame; pixel ratio 1 = exact size
+  renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(1); renderer.setSize(W, H);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = CONFIG.exposure;
+  renderer.shadowMap.enabled = true;
+  document.getElementById("gl").appendChild(renderer.domElement);
+
+  scene = new THREE.Scene(); scene.background = new THREE.Color(0x0b0d12);
+  camera = new THREE.PerspectiveCamera(35, W / H, 0.1, 200);
+
+  // placeholder world: a seeded field of boxes on a floor (replace with the style's scene)
+  const rnd = SM.rng(CONFIG.seed);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color: 0x14171f, roughness: 0.6 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  for (let i = 0; i < 18; i++) {
+    const h = 0.4 + rnd() * 1.6;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.8, h, 0.8), new THREE.MeshStandardMaterial({ color: new THREE.Color().setHSL(0.58 + rnd() * 0.1, 0.4, 0.55), roughness: 0.35 }));
+    m.castShadow = true; m.userData = { x: (rnd() - 0.5) * 10, z: (rnd() - 0.5) * 10, h, t0: 0.2 + i * 0.12 };
+    scene.add(m); props.push(m);
+  }
+  // soft key + two rim lights: nothing should ever read as a black silhouette
+  scene.add(new THREE.HemisphereLight(0xbfd4ff, 0x10131a, 0.6));
+  const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(6, 10, 4); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); scene.add(key);
+  const rimA = new THREE.DirectionalLight(0x9fb8ff, 1.2); rimA.position.set(-8, 4, -6); scene.add(rimA);
+  const rimB = new THREE.DirectionalLight(0xffc49a, 0.8); rimB.position.set(8, 3, -6); scene.add(rimB);
+
+  // composer on a half-float MSAA target: RenderPass -> (bloom) -> OutputPass (tone map + sRGB)
+  const target = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 });
+  composer = new EffectComposer(renderer, target);
+  composer.setPixelRatio(1); composer.setSize(W, H);
+  composer.addPass(new RenderPass(scene, camera));
+  if (CONFIG.bloom.strength > 0) composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), CONFIG.bloom.strength, CONFIG.bloom.radius, CONFIG.bloom.threshold));
+  composer.addPass(new OutputPass());
+}
+
+function draw(t) {
+  // 1) update everything as a pure function of t
+  for (const m of props) {
+    const u = m.userData, p = SM.seg(t, u.t0, 0.6);
+    const s = SM.spring(p, 0.5, 2.6);                 // springy landing, closed form (no state)
+    m.scale.set(1, Math.max(0.001, s), 1);
+    m.position.set(u.x, (u.h * s) / 2, u.z);
+  }
+  const orbit = SM.lerp(-0.6, 0.6, SM.ease.inOutSine(t / CONFIG.dur));
+  const dist = SM.lerp(16, 12, SM.ease.outCubic(SM.seg(t, 0, CONFIG.dur)));
+  camera.position.set(Math.sin(orbit) * dist, 6.5, Math.cos(orbit) * dist);
+  camera.lookAt(0, 0.6, 0);
+  // DOM title
+  T1.textContent = CONFIG.title.text; T1.style.top = CONFIG.h * 0.1 + "px";
+  SM.apply(T1, SM.slam(t, CONFIG.title.at));
+  // 2) render LAST
+  composer.render();
+}
+
+SM.film({
+  dur: CONFIG.dur, w: CONFIG.w, h: CONFIG.h,
+  fonts: [{ font: "400 96px 'Secular One'", he: true }, "300 40px Heebo"],
+  setup: build,
+  render: (t) => draw(t),
+});
+</script>
+</body>
+</html>

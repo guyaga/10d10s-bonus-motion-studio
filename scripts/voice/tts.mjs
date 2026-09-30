@@ -9,8 +9,11 @@
 //            (3) speed up with atempo, at most 1.1x (transparent on Charon). If still long: shorten the script, don't go faster.
 // --timeline writes each clip's duration into matching vo[] entries ({file:"vo/L01.wav"}), so the timeline knows real lengths.
 // Hebrew voices that worked: Charon (epic, warm; won a 4-voice listening test), Sulafat (warm storyteller).
+// Pronunciation: references/pronounce.json maps brand names and ambiguous Hebrew to phonetic/nikud spelling; the
+// spoken form is written back as "spoken" in lines.json. A line's own "say" overrides it. --lexicon adds a file.
 // After generating, run check.mjs to transcribe every line back and compare it with the script.
 import fs from "node:fs"; import path from "node:path"; import os from "node:os"; import { execFileSync, spawnSync } from "node:child_process";
+import { loadLexicon, toSpoken } from "./lexicon.mjs";
 const a = process.argv.slice(2), opt = (k, d) => { const i = a.indexOf("--" + k); return i >= 0 ? a[i + 1] : d; };
 if (!a[0]) { console.error("usage: node tts.mjs lines.json [--voice Charon] [--fit 22] [--timeline timeline.json]"); process.exit(1); }
 const KEY = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY; if (!KEY) { console.error("set GEMINI_API_KEY"); process.exit(1); }
@@ -18,6 +21,8 @@ const MODEL = process.env.GEMINI_TTS_MODEL || "gemini-3.8-flash-tts";
 const lfile = path.resolve(a[0]), base = path.dirname(lfile), J = JSON.parse(fs.readFileSync(lfile, "utf8"));
 const LINES = Array.isArray(J) ? J : J.lines, VOICE = opt("voice", (!Array.isArray(J) && J.voice) || "Charon");
 const outDir = path.resolve(base, opt("out", "vo")); fs.mkdirSync(outDir, { recursive: true });
+const LEX = loadLexicon(lfile, opt("lexicon")); // references/pronounce.json (+ ./pronounce.json, --lexicon): spoken text only
+for (const l of LINES) { l.spoken = toSpoken(l.text, LEX, l); }
 const only = opt("only") ? opt("only").split(",") : null, TAKES = +opt("takes", 1), FIT = opt("fit") ? +opt("fit") : null, MAXP = opt("max-pause");
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tts-"));
 
@@ -48,7 +53,7 @@ async function takeLine(l, style, n) { // n takes, keep the shortest (fastest cl
   let best = null;
   for (let k = 0; k < n; k++) {
     const raw = path.join(tmp, `${l.id}_${k}.wav`), cl = path.join(tmp, `${l.id}_${k}_c.wav`);
-    fs.writeFileSync(raw, await speak(l.text, style)); clean(raw, cl); const d = dur(cl);
+    fs.writeFileSync(raw, await speak(l.spoken, style)); clean(raw, cl); const d = dur(cl);
     if (!best || d < best.d) best = { f: cl, raw, d };
   }
   return best;

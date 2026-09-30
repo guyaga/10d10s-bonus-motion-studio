@@ -34,6 +34,8 @@ Then write `timeline.json`, the **single source of truth**: scenes, lines (with 
 - Transitions come from the medium and vary: slice, diagonal blade, ink splatter, halftone dissolve, zoom-through, burst, a hard cut to black on a hit. **Never use the same transition more than twice in a row** (test 6 repeated one five times and it went flat).
 - At key moments the subject fills at least a third of the frame height.
 - Characters may step at 12 fps; the camera moves smoothly every frame.
+- **Text the camera leaves must leave completely, or fade.** Never let a push, pan or zoom park a title, column or card half-cut at the frame edge (a blueprint push left a text column half off-screen for 3 s). Either frame the move so the text exits fully, or fade it by the camera's progress (e.g. `alpha = 1 − clamp((s − 1.06) / 0.14)` on zoom `s`). Screen-space cards pinned to world points: clamp them inside the frame or fold them away before the move.
+- A covering wipe enters from the side away from the most important line, or passes over it last. Masked reveals finish at least 0.8 s before the state ends: a frame caught mid-reveal reads as clipped type.
 
 ## 5. Sound is half the film
 - Every visible action has a sound, matched to its material (paper, steel, wood, fire).
@@ -47,6 +49,12 @@ Then write `timeline.json`, the **single source of truth**: scenes, lines (with 
 - Blend poses with easing; never switch poses inside an `if` (except a deliberate one-frame comic pop).
 - Check faces at final size: "worried" and "angry" are one eyebrow flip apart.
 
+## 6b. Speech balloons (comics, manga, two-voice pieces)
+- **Bubble and tail are ONE path.** Build the outline once (ellipse, flat-bottom or burst) with the tail spliced into the arc, fill it, then ink it once. A tail stroked as a separate shape leaves a seam notch inside the balloon (Guy called the first attempt "weird").
+- **Short, curved tails aimed at the mouth**: about 0.55× the balloon height, a wide base, a slight curve, stopping well short of the mouth (≈150 px at 1080p). Never long thin spikes into the neck or cheek, and tails never cross each other or the other balloon. Measure the mouth on a gridded keyframe; estimating by eye put tails on an eye.
+- **Burst balloons for shouts**: a spiky outline with Karantina 700 inside; normal speech in Secular One. Two short lines per balloon, size the ellipse from the measured text (rx ≈ √2·(w/2 + 0.4·cap), ry ≈ √2·(h/2 + 0.28·cap)).
+- Stack balloons in reading order (the first speaker top-right), and keep them off faces and the product. A muted loop must read without sound: dialogue in balloons, TTS optional.
+
 ## 7. The failures we saw most (and in our own lab)
 - Subject too small, too far, or pushed against the edge.
 - Colour on the same colour (red on red), too dark to read.
@@ -54,6 +62,8 @@ Then write `timeline.json`, the **single source of truth**: scenes, lines (with 
 - Captions or labels over hands, faces or the product (test 2, the film's hand-over chips).
 - Empty space for too long (test 1's bottom half; test 5's blank cream beat).
 - A stepped camera, blank frames in transitions, a follow effect that doesn't track after the camera moves (use one world→screen function).
+- Art placed where the end card's text will go. Reserve the practical-layer rectangle first (date, offer, CTA), then place props, arcs and characters around it; anything a figure holds must clear the type too.
+- Lines still typing or revealing in the last 1.5 s. In an 8–10 s piece every line finishes ≥ 1.5 s before the end.
 
 ## 8. Checkpoint before the long render (non-negotiable)
 Render a contact sheet (one frame every 1–1.5 s), 0.2 s strips of key actions, and a ~20–30 s sample of the riskiest section with full audio. Look at every sheet yourself. Send them to the user with your honest critique and **wait for notes**. Changing direction here costs minutes; after the full render it costs hours.
@@ -61,7 +71,7 @@ Render a contact sheet (one frame every 1–1.5 s), 0.2 s strips of key actions,
 ## 9. Before delivery
 - Watch once at full speed with sound; optionally have Gemini watch the MP4 (treat its claims as leads, not facts: it sampled too few frames and invented problems in tests 3 and 6 and the shorts).
 - Loudness ≈ −14 LUFS; every VO line transcribes back correctly **and the final mix transcribes back correctly** (`scripts/voice/check.mjs --mix`): SFX only collide with words in the mix — a hit on "עשרים" turned the price 129 into 189 in a lab short while every line had passed alone.
-- No black longer than 0.1 s unless it's a designed beat: `ffmpeg -i film.mp4 -vf blackdetect=d=0.03:pix_th=0.05 -an -f null -` (single frames at a transition cut are fine).
+- No black longer than 0.1 s unless it's a designed beat, **and no single black or near-black frame**: `node scripts/deliver.mjs film.mp4 --check` runs blackdetect plus a per-frame luma scan that flags any frame whose brightness collapses against its neighbours (one NaN pixel under bloom blacked out a whole frame at 5.0 s; blackdetect's 0.1 s window never saw it) and reports the first frame's luma (a black loop start or poster). A one-frame dip on a designed hard cut is fine; judge each flag by eye.
 - Every row of the sound table is in the mix; the music doesn't fade out before the last frame.
 - If nobody listened to the mix, say so in the delivery note instead of claiming the balance is right.
 - Deliver `<name>.mp4`, `<name>.srt` (if narrated), `poster.jpg`, `TREATMENT.md`, and the source with a one-command build.
@@ -71,3 +81,15 @@ Render a contact sheet (one frame every 1–1.5 s), 0.2 s strips of key actions,
 - Characters are original. Archetypes from public-domain myth and history (a Spartan, a hooded oracle, a lion-pelt demigod) are fine when the design is your own, not a studio's version.
 - Real brands and people only when the user owns them or has the right to use them.
 - Assets only under CC0, CC BY or OFL (credit them), or generated for this project.
+
+
+## 9:16 layout: the Instagram Reels safe zone (applies to every vertical output)
+Learned on "The Five Types" (Sparta, 2026-09-30): the app's UI covers the edges of a 1080x1920 video, so anything placed there is lost.
+- **Safe area**: keep all text, subtitles, cards and key action inside **x 60..960, y 250..1500**. The top ~250 px (account/audio bar), the bottom ~420 px (caption, username, audio line, controls) and the right ~120 px (like/comment/share column) are covered. Nothing important in the corners.
+- **Centre, don't pin**: titles, trading cards, stat bars, post cards and overlays sit on the safe column's centre (x≈510) and read as one composition with the subject. The template's portrait presets (`top` y 270, `upper` y 440, `center`, `lower`) already do this; give overlays `left`/`right` inside 60..960 (e.g. `left:80px;right:150px`).
+- **Keep cards off faces**: vertical keyframes put heads around y 500–750. With a top card, shrink it (zoom ≈0.6) and lower the art with the camera offset (`cam` y +6…+8 %, scale ≥ 1.16; +y moves the art down).
+- **Subtitles for phones**: `subs.mjs` defaults for 9:16 — 76 px bold Heebo (72–80 px at 1080 wide), at most 2 lines × ~22 Hebrew characters (longer lines become consecutive cues), a near-solid box whose bottom sits at y≈1500 (not the bottom edge), right-to-left correct. `--safe none` turns the zone off.
+- **Check it**: `node scripts/render.mjs film/index.html --every 3 --safe ig` draws the covered zones and the safe box on every still. Look at the sheet before rendering, and again on frames of the final MP4 (subtitles are burned in after the render).
+
+## Hebrew type & right-to-left composition
+Hebrew display type is **Suez One** (premium, classic, crafted), **Karantina** (punchy manga/comic/pop, big sizes only) or **Secular One** (tech, data, UI); supporting text is **Rubik, Heebo or Alef**; never Assistant. Numbers, prices, times and dates are fixed LTR runs (`SM.runsRTL`, `SM.price`). Compose for right-to-left reading: blocks anchored right, hierarchy from the top right, sequences and reveals running right→left, the CTA where the eye ends. Details and pairings by mood: `references/hebrew-type.md`.

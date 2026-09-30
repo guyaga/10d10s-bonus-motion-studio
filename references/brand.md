@@ -1,6 +1,6 @@
 # Brand kit
 
-Every film pulls its look and facts from a brand kit. If the user's project has a `brand.json` (or the `brand-kit` skill has an active profile), use it. Otherwise ask once for: palette (3–5 colours), display and body fonts, logo/mark, characters (with reference images and consent for real likenesses), voice (TTS voice or a recording), and **the facts the film may claim** with their source.
+Every film pulls its look and facts from a brand kit. If the user's project has a `brand.json` (or the `brand-kit` skill has an active profile), use it. Otherwise ask once for: palette (3–5 colours), display and body fonts (Hebrew display: Suez One / Karantina / Secular One; body: Rubik / Heebo / Alef; never Assistant — references/hebrew-type.md), logo/mark, characters (with reference images and consent for real likenesses), voice (TTS voice or a recording), and **the facts the film may claim** with their source.
 
 ```json
 {

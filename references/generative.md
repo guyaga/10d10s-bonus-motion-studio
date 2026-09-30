@@ -30,6 +30,15 @@ Per-shot prompt checklist (each item fixed a real problem in the shorts):
 - Review a frame sheet of each raw clip and cut the bad tail (`--use`, or the scene's `clipUse`/`clipFrom` in the timeline): the film used only 3.8 s of the chest clip because a scroll covered the lens; a storm clip dissolved into a cream vortex in its last 1.5 s.
 - Standard tiers return 720p (softer ink lines); use Pro or upscale for hero shots. Clips can add a slight grey cast; palette-lock a frame to compare.
 - Talking presenters with speech: Veo 3.x fast (test 2, about $1.20 for 8 s).
+- **Photoreal styles (M-34, M-35, M-36, M-40): no manga style lock.** The lock and negative above are for ink styles only. For a product or real-looking clip, lock *the product's own look* instead: "keep the exact product design, colours and materials; no text, no logos, no extra objects; one slow camera move". Negative: "morphing, warping, extra parts, text, logo, flicker". Never put "photorealistic" in the negative for these.
+- **Crop to the film size.** Kling sometimes returns an off-aspect frame (e.g. 1764×1176, 3:2, from a 1536×1024 still). Cover-crop and scale before use: `ffmpeg -i raw.mp4 -vf "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080:(iw-1920)/2:(ih-1080)/2" -c:v libx264 -g 1 -crf 16 -an clip.mp4` (shift the crop's y if the product sits high or low). Check the first and last frames: a push-in clip can end with the product cropped.
+
+## 3b. One 5 s clip, an 8–10 s film (M-34 recipe)
+- **Time remap** instead of looping: play at 1× until the push lands, ease to a stop, then drift back slower: `SM.remap(t, {tPush, easeDur, back, clipDur})` returns clip time for film time t.
+- **Frame blending** for the slow parts: `await SM.drawVideoBlended(ctx, video, clipT, 24)` cross-blends the two neighbouring source frames (two seeks per frame; ~0.08 s/frame).
+- **Tracking points in clip time**, so callouts follow the remap in both directions. Read them from a grid sheet: `ffmpeg -i clip.mp4 -vf "select='eq(n,0)+eq(n,24)+eq(n,48)+eq(n,72)+eq(n,96)+eq(n,119)',drawgrid=w=192:h=108:t=1:c=white@0.5,scale=960:-1,tile=2x3" -frames:v 1 grid.jpg` — read the first and last frames first; a push-in moves points away from the centre, so re-check the outer points.
+- The end layer (price / offer / CTA) sits on a clip time where the whole product is visible. Callouts live in separate zones, and the title exits before the next callout enters.
+- Honest limit: drifting back plays motion in reverse (mist, water), which is subtle but visible. Prefer clips whose motion is mostly the camera.
 
 ## 4. Costs we measured
 | Item | Cost |

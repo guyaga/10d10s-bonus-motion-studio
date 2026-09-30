@@ -16,12 +16,12 @@
   Preview live:  node <skill>/scripts/render.mjs index.html --serve   (then open ?play or ?t=12.5)
   Contact sheet: node <skill>/scripts/render.mjs index.html --every 1
 ============================================================================= -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karantina:wght@400;700&family=Anton&family=Heebo:wght@500;800;900&family=JetBrains+Mono:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Karantina:wght@700&family=Heebo:wght@500;800;900&family=JetBrains+Mono:wght@600;800&display=swap">
 <style>
 /* ---------- CONFIG: palette + fonts (keep to 3 colours; that restraint IS the style). Size comes from timeline.json ---------- */
 :root{--red:#B31317;--ink:#0C0B0B;--cream:#F1ECE3;--W:1920px;--H:1080px;
-  --disp-he:"Karantina","Anton",sans-serif; --disp-en:"Anton","Karantina",sans-serif;
-  --lab:"Heebo",sans-serif; --mono:"JetBrains Mono",monospace}
+  --disp-he:"Karantina","Heebo",sans-serif; /* Hebrew slams: Karantina 700, big sizes only; digits/₪ never in Karantina (its 3 reads like ʒ) */ --disp-en:"Anton","Heebo",sans-serif;
+  --lab:"Heebo",sans-serif; /* never Assistant */ --mono:"JetBrains Mono",monospace}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:var(--W);height:var(--H);overflow:hidden;background:var(--ink)}
 #stage{position:absolute;inset:0;overflow:hidden;background:var(--ink)}
@@ -35,7 +35,7 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .ov{position:absolute;inset:0}
 /* titles */
 .ttl{position:absolute;font-weight:700;line-height:.84;white-space:nowrap;visibility:hidden;z-index:3}
-.ttl.he{font-family:var(--disp-he);direction:rtl}
+.ttl.he{font-family:var(--disp-he);font-weight:700;letter-spacing:0;direction:rtl}
 .ttl.en{font-family:var(--disp-en);font-weight:400;text-transform:uppercase;line-height:.9;direction:ltr}
 .ttl .box{display:inline-block;position:relative;padding:.08em .22em .02em}
 .ttl .box::before{content:"";position:absolute;inset:0;background:var(--ink);transform:skewX(-8deg);z-index:-1}
@@ -50,7 +50,7 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 /* ---------- components (overlay.component = ...) ---------- */
 .c-price{display:inline-flex;align-items:center;gap:.1em;direction:ltr;color:var(--ink);line-height:.85}
 .c-price .n{font-family:var(--disp-en);font-size:1em}
-.c-price .s{font-family:var(--lab);font-weight:900;font-size:.7em;line-height:1;transform:translateY(.03em)} /* ₪/€/$: Anton & Karantina lack ₪ */
+.c-price .s{font-family:var(--lab);font-weight:900;font-size:.7em;line-height:1;transform:translateY(.03em)} /* ₪/€/$: Anton lacks ₪ — the sign is set in Heebo */
 .c-sub{font-family:var(--lab);font-weight:900;font-size:.22em;color:var(--cream);background:var(--red);padding:.05em .4em;margin-top:.12em;direction:rtl;white-space:nowrap}
 .c-url{display:inline-block;font-family:var(--mono);font-weight:800;letter-spacing:.06em;color:var(--cream);background:var(--ink);padding:.18em .6em;direction:ltr}
 .c-cta{display:inline-block;direction:rtl;font-family:var(--lab);font-weight:900;background:var(--ink);color:var(--cream);padding:.12em .6em;transform:skewX(-8deg)}
@@ -161,16 +161,21 @@ for (const [i, s] of TL.scenes.entries()) {
 }
 const sceneAt = (t) => SC.find((s) => t >= s.in && t < s.out) || SC[SC.length - 1];
 
-/* ---------- layout presets. Portrait keeps text out of the phone UI zones (top 8%, bottom 12%) ---------- */
-const M = Math.round((PORTRAIT ? 80 : 110) * U);
+/* ---------- layout presets. Portrait = Instagram Reels / TikTok / Shorts safe zone (1080x1920): everything inside
+   x 60..960 and y 250..1500 — the top ~250 px (account/audio bar), bottom ~420 px (caption, username, audio, controls) and
+   right ~120 px (like/comment/share column) are covered by the app. Text is centred on the safe column (x≈510), not pinned
+   to corners. Subtitles (subs.mjs) sit in the band just above y≈1500, so 'lower' stays above them. ---------- */
+const M = Math.round((PORTRAIT ? 80 : 110) * U), MR = Math.round((PORTRAIT ? 150 : 110) * U);
+const SAFE = PORTRAIT ? { x0: Math.round(60 * U), x1: Math.round(960 * U), y0: Math.round(250 * U), y1: Math.round(1500 * U) } : null;
+window.SAFE = SAFE;
 const POS = PORTRAIT ? {
-  top: `left:${M}px;right:${M}px;top:${Math.round(H * 0.09)}px;text-align:center`,
-  upper: `left:${M}px;right:${M}px;top:${Math.round(H * 0.2)}px;text-align:center`,
-  center: `left:${M}px;right:${M}px;top:42%;text-align:center`,
-  lower: `left:${M}px;right:${M}px;bottom:${Math.round(H * 0.22)}px;text-align:center`,
-  bottom: `left:${M}px;right:${M}px;bottom:${Math.round(H * 0.13)}px;text-align:center`,
-  right: `right:${M}px;top:${Math.round(H * 0.2)}px;text-align:right`, left: `left:${M}px;top:${Math.round(H * 0.2)}px;text-align:left`,
-  topright: `right:${M}px;top:${Math.round(H * 0.09)}px;text-align:right`, topleft: `left:${M}px;top:${Math.round(H * 0.09)}px;text-align:left`,
+  top: `left:${M}px;right:${MR}px;top:${Math.round(270 * U)}px;text-align:center`,
+  upper: `left:${M}px;right:${MR}px;top:${Math.round(440 * U)}px;text-align:center`,
+  center: `left:${M}px;right:${MR}px;top:${Math.round(760 * U)}px;text-align:center`,
+  lower: `left:${M}px;right:${MR}px;bottom:${Math.round(650 * U)}px;text-align:center`,
+  bottom: `left:${M}px;right:${MR}px;bottom:${Math.round(440 * U)}px;text-align:center`,
+  right: `left:${M}px;right:${MR}px;top:${Math.round(440 * U)}px;text-align:center`, left: `left:${M}px;right:${MR}px;top:${Math.round(440 * U)}px;text-align:center`,
+  topright: `left:${M}px;right:${MR}px;top:${Math.round(270 * U)}px;text-align:center`, topleft: `left:${M}px;right:${MR}px;top:${Math.round(270 * U)}px;text-align:center`,
 } : {
   right: `right:${M}px;top:${Math.round(H * 0.28)}px;text-align:right`, left: `left:${M}px;top:${Math.round(H * 0.28)}px;text-align:left`,
   top: `left:0;right:0;top:${Math.round(H * 0.06)}px;text-align:center`, upper: `left:0;right:0;top:${Math.round(H * 0.18)}px;text-align:center`,
@@ -193,6 +198,9 @@ function drawTitle(T, t) {
   const lt = t - T.t0, out = t - T.t1;
   if (lt < 0 || out > 0.3) { T.el.style.visibility = "hidden"; return; }
   T.el.style.visibility = "visible";
+  if (!T.fit) { // auto-fit once (fonts are loaded by now): keep the title inside the safe width — Hebrew 900 weights are wide
+    const lim = PORTRAIT ? 860 : W - M - MR, bw = T.box.getBoundingClientRect().width;
+    const fs = parseFloat(T.el.style.fontSize); if (bw > lim) T.el.style.fontSize = `${Math.floor(fs * lim / bw)}px`; T.fit = true; }
   T.words.forEach((w, i) => {
     const st = lt - i * 0.07; let y = 0, s = 1, o = 1;
     if (T.anim === "slam") { const p = E.outExpo(clamp(st / 0.35)); y = 115 * (1 - p); s = 1.25 - 0.25 * p; }
@@ -336,7 +344,7 @@ const EV = TL.ev || [];
 function shakeAt(t) { let x = 0, y = 0; for (const e of EV) if (e.shake) { const k = SM.shake(t, e.t, 0.32, e.shake * U, Math.round(e.t * 10)); x += k.x; y += k.y; } return [x, y]; }
 
 await SM.film({
-  dur: TL.total, w: W, h: H, fonts: ["700 100px Karantina", "400 100px Anton", "900 40px Heebo", "800 40px Heebo", "800 30px 'JetBrains Mono'"],
+  dur: TL.total, w: W, h: H, fonts: [{ font: "700 100px Karantina", he: true }, { font: "900 100px Heebo", he: true }, "400 100px Anton", "900 40px Heebo", "800 40px Heebo", "800 30px 'JetBrains Mono'"],
   setup: () => Promise.all([...SC.filter((s) => s.img).map((s) => s.img.decode().catch(() => console.error("image failed " + s.kf))),
     ...SC.filter((s) => s.vid).map((s) => new Promise((r) => { if (s.vid.readyState >= 2) return r(); s.vid.onloadeddata = r; s.vid.onerror = () => { console.error("video failed " + s.clip); r(); }; setTimeout(r, 15000); }))]),
   render: async (t) => {

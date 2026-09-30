@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>blank film</title>
+<!-- Hebrew: display in Suez One (premium/crafted) | Karantina 700 (manga/comic/pop, big only) | Secular One (tech/data/UI);
+     supporting text in Heebo / Rubik / Alef; never Assistant. Keep only the faces your style spec names (references/hebrew-type.md). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Secular+One&family=Suez+One&family=Karantina:wght@700&family=Heebo:wght@400;700&display=swap">
+<style>
+  /* Page size comes from CONFIG via SM.film({w,h}) -> --W / --H. Never hard-code 1920x1080. */
+  html, body { margin: 0; background: #000; }
+  #stage { position: relative; width: var(--W, 1920px); height: var(--H, 1080px); overflow: hidden; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .title { position: absolute; left: 0; right: 0; text-align: center; font: 400 120px 'Secular One', Heebo, sans-serif; color: var(--ink); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="c"></canvas><div class="title" id="t1"></div></div>
+<script src="lib/motion.js"></script>
+<script>
+/* ============================ CONFIG ============================
+   A style spec (references/styles/M-xx-*.md) tells you what to put here:
+   palette, fps stepping, scenes, titles. Keep every property a function of t. */
+const CONFIG = {
+  w: 1920, h: 1080, dur: 8,
+  palette: { bg: "#F2ECE0", ink: "#1D1A17", accent: "#D2452F" },
+  charFps: 12,           // characters/boil step at this rate; camera stays smooth
+  seed: 7,
+  scenes: [              // t0/t1 in seconds; draw() below switches on id
+    { id: "hook", t0: 0, t1: 3, title: "כותרת פתיחה" },
+    { id: "beat", t0: 3, t1: 6.5, title: "רגע אמצעי" },
+    { id: "end",  t0: 6.5, t1: 8, title: "סיום" },
+  ],
+};
+/* ================================================================ */
+
+const P = CONFIG.palette;
+document.documentElement.style.setProperty("--ink", P.ink);
+const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+const T1 = document.getElementById("t1");
+
+function scene(t) { return CONFIG.scenes.find((s) => t >= s.t0 && t < s.t1) || CONFIG.scenes.at(-1); }
+
+function draw(t) {
+  const W = CONFIG.w, H = CONFIG.h, s = scene(t), p = SM.seg(t, s.t0, s.t1 - s.t0);
+  ctx.fillStyle = P.bg; ctx.fillRect(0, 0, W, H);
+  // camera: smooth every frame
+  const zoom = SM.lerp(1.0, 1.06, SM.ease.inOutCubic(p));
+  ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(zoom, zoom); ctx.translate(-W / 2, -H / 2);
+  // placeholder subject: a boiling circle stepped at charFps (replace with the style's drawing code)
+  const r = SM.rng(CONFIG.seed + Math.floor(t * CONFIG.charFps));
+  ctx.beginPath();
+  for (let i = 0; i <= 48; i++) {
+    const a = (i / 48) * Math.PI * 2, rr = H * 0.18 * (1 + (r() - 0.5) * 0.04);
+    const x = W / 2 + Math.cos(a) * rr, y = H * 0.55 + Math.sin(a) * rr;
+    i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+  }
+  ctx.fillStyle = P.accent; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = P.ink; ctx.stroke();
+  ctx.restore();
+  // title: slam in at the scene start
+  T1.textContent = s.title; T1.style.top = H * 0.12 + "px";
+  SM.apply(T1, SM.slam(t, s.t0 + 0.1));
+}
+
+SM.film({
+  dur: CONFIG.dur, w: CONFIG.w, h: CONFIG.h,
+  fonts: [{ font: "400 120px 'Secular One'", he: true }, "400 40px Heebo"], // list every face + weight you draw
+  setup() { cv.width = CONFIG.w; cv.height = CONFIG.h; },
+  render: (t) => draw(t),
+});
+</script>
+</body>
+</html>

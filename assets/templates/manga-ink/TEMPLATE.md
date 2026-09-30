@@ -32,13 +32,13 @@ Top level: `fps`, `w`, `h` (frame size; portrait if h > w), `total` (s), `palett
 | `pre` | seconds of hold for `white`/`black` |
 | `speed` | speed lines `{cx, cy, seed, count, inner, color}` |
 | `particles` | life for stills: `{kind: "paper"|"ember"|"dust", count}` |
-| `titles[]` | `{text, t0, t1, size, scheme, anim, pos, css}` — `anim` slam · impact · slow · reveal (box wipes in reading direction) · split; `scheme` ink · red · cream · clear · plain (ink text, no box, for cream frames); `pos` top · upper · center · lower · bottom · left · right · topleft · topright (portrait presets keep text out of the top 8% / bottom 12%). Hebrew → Karantina RTL; Latin → Anton caps |
+| `titles[]` | `{text, t0, t1, size, scheme, anim, pos, css}` — `anim` slam · impact · slow · reveal (box wipes in reading direction) · split; `scheme` ink · red · cream · clear · plain (ink text, no box, for cream frames); `pos` top · upper · center · lower · bottom · left · right · topleft · topright (portrait presets place text centred inside the Instagram Reels safe zone x 60..960, y 250..1500). Hebrew → Karantina 700 RTL (big sizes only; a title with digits gets `css:"font-family:var(--lab);font-weight:900"` or the `price` component, since Karantina's 3 reads like ʒ); Latin → Anton caps |
 | `overlays[]` | `{html | component, size, css, t0, t1?, anim, exit}` — `anim` slide · slideR · rise · pop · type · none; `exit` (at `t1`) fade · slide · drop. `size` sets the component's font-size (it scales with it) |
 
 **Components** (`overlay.component`) — the benefit-video kit ported from the shorts:
 | component | fields |
 |---|---|
-| `price` | `amount`, `currency` (₪ drawn in Heebo — Anton/Karantina lack it), `sub` |
+| `price` | `amount`, `currency` (₪ drawn in Heebo — Anton lacks it), `sub` |
 | `url` | `text` (URL on screen only — never spoken) |
 | `cta` | `text`, `red` |
 | `badge` | `text` (LIVE), `kind` live·rec, `switchAt`, `switchText` (REC), `switchKind` |
@@ -58,5 +58,5 @@ Top level: `fps`, `w`, `h` (frame size; portrait if h > w), `total` (s), `palett
 ## Pitfalls seen
 - Labels under ~34 px vanish on phones. The same wipe used five times gets predictable. Stills with only a camera push feel less alive than one real motion clip per act: add `particles`.
 - A clip's last 1–1.5 s often dissolves: set `clipUse`.
-- Karantina's "3" reads like "ʒ": spell small numbers out or set digits via a component.
+- Hebrew titles are Karantina 700 (Guy's rule: display in Suez One / Karantina / Secular One, supporting text in Rubik / Heebo / Alef, never Assistant). Karantina is for big slams only (≥100 px at 1080p); labels, subs, prices and small text use `--lab` (Heebo). Numbers never go in Karantina: its 3 reads like ʒ. Keep titles to 1–4 words.
 - In shorts, titles that echo the VO can hold ~1.2–1.5 s after landing; new information (price, URL) needs the full reading time.

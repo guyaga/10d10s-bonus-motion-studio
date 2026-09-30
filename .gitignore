@@ -2,3 +2,6 @@ node_modules/
 out/
 _renders/
 *.mp4
+guide/
+preview/
+_port_backup/

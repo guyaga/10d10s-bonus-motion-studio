@@ -11,7 +11,7 @@
     5. render.mjs index.html  then  mux.mjs out/video.mp4 cut.wav final.mp4
   With no cut.mp4 present, a placeholder presenter is drawn so the template still renders.
 ============================================================================= -->
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Heebo:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=block" rel="stylesheet">
 <style>
   /* ---------- CONFIG: palette ---------- */
   :root { --acc:#E8423F; --acc2:#FFB547; --edge:rgba(255,255,255,.26); }
@@ -24,7 +24,7 @@
     border:1px solid var(--edge); box-shadow:0 30px 80px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.35); }
   .card.L { left:70px; } .card.R { right:70px; }
   .eyebrow { font:600 22px 'JetBrains Mono'; letter-spacing:.16em; color:rgba(255,255,255,.72); text-transform:uppercase; }
-  .big { font:800 76px Heebo; letter-spacing:-.02em; line-height:1; margin-top:12px; }
+  .big { font:400 76px 'Secular One', Heebo; letter-spacing:-.02em; line-height:1; margin-top:12px; }
   .sub { font:500 30px Heebo; color:rgba(255,255,255,.8); margin-top:12px; }
   .bar { height:8px; border-radius:4px; background:var(--acc2); margin-top:18px; transform-origin:0 50%; }
   #cap { position:absolute; left:0; right:0; top:930px; display:flex; justify-content:center; gap:20px; font:800 60px Heebo; letter-spacing:-.01em; }
@@ -84,7 +84,7 @@ function captions(t) {
 
 window.FACE = E.face.head;  // verify.mjs reads this
 await SM.film({
-  dur: E.dur, fonts: ["800 60px Heebo", "600 20px 'JetBrains Mono'"],
+  dur: E.dur, fonts: [{ font: "400 76px 'Secular One'", he: true }, "800 60px Heebo", "600 20px 'JetBrains Mono'"],
   setup: () => v && new Promise((r) => { if (v.readyState >= 2) return r(); v.onloadeddata = r; v.onerror = r; }),
   render: async (t) => { if (v) await SM.seekVideo(v, t + 0.001); cards.forEach((c) => card(c, t)); captions(t); },
 });

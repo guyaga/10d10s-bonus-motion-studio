@@ -9,7 +9,7 @@
   Every beat time lives in TL below; scripts/audio can synthesize the whole soundtrack from the same numbers.
   Known weak spots (T3 critique): World 2 is sparse and the camera never moves. Add a push/parallax.
 ============================================================================= -->
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Secular+One&family=Rubik:wght@600;800&display=block" rel="stylesheet">
 <style>html,body{margin:0;background:#111;overflow:hidden}canvas{display:block}</style>
 </head><body><canvas id="c" width="1920" height="1080"></canvas>
 <script src="lib/motion.js"></script>
@@ -161,18 +161,18 @@ function drawPaperWorld(t) {
   // grass tufts
   [150, 420, 700, 1540, 1780].forEach((x, k) => boil([[x - 14, GROUND + 2], [x - 6, GROUND - 26], [x, GROUND], [x + 8, GROUND - 30], [x + 14, GROUND + 2]], 120 + k, 2, 3, "#3d7a3a"));
   // label
-  ctx.font = "700 44px Caveat"; ctx.fillStyle = "#2a2622"; const r = rng(hash(900, BF)); ctx.globalAlpha = 1 - clamp((t - TL.title + .4) / .4);
+  ctx.font = "700 44px Caveat, Rubik"; ctx.fillStyle = "#2a2622"; const r = rng(hash(900, BF)); ctx.globalAlpha = 1 - clamp((t - TL.title + .4) / .4);
   ctx.save(); ctx.translate(60 + (r() - .5) * 2, 82 + (r() - .5) * 2); ctx.rotate(-.02); ctx.fillText(TL.world2Label, 0, 0); ctx.restore(); ctx.globalAlpha = 1;
   drawPaperPip(t);
   // title
   if (t >= TL.title) {
-    const s = TL.titleText; ctx.font = "700 150px Caveat"; ctx.textBaseline = "alphabetic";
+    const s = TL.titleText; ctx.font = "700 150px Caveat, 'Secular One'"; ctx.textBaseline = "alphabetic";
     let x = 960 - ctx.measureText(s).width / 2; const n = Math.floor((t - TL.title) / .055);
     [...s].forEach((ch, i) => { if (i > n) return; const r2 = rng(hash(500 + i, BF)); const pop = clamp((t - TL.title - i * .055) / .12);
       ctx.save(); ctx.translate(x + (r2() - .5) * 3, 420 + (r2() - .5) * 3 + (1 - eo(pop)) * 20); ctx.rotate((r2() - .5) * .04); ctx.globalAlpha = pop; ctx.fillStyle = i < TL.titleAccent ? "#c8641e" : "#2a2622"; ctx.fillText(ch, 0, 0); ctx.restore(); x += ctx.measureText(ch).width; });
     const u = clamp((t - TL.title - .9) / .5); if (u > 0) { const x0 = 560, x1 = lerp(560, 1360, eo(u)); boil([[x0, 450], [(x0 + x1) / 2, 462], [x1, 448]], 600, 2.5, 5, "#c8641e"); }
   }
-  if (t >= TL.sub) { ctx.globalAlpha = clamp((t - TL.sub) / .3); ctx.font = "700 56px Caveat"; ctx.fillStyle = "#2a2622"; ctx.textAlign = "center"; ctx.fillText(TL.subText, 960, 540); ctx.textAlign = "left"; ctx.globalAlpha = 1; }
+  if (t >= TL.sub) { ctx.globalAlpha = clamp((t - TL.sub) / .3); ctx.font = "700 56px Caveat, Rubik"; ctx.fillStyle = "#2a2622"; ctx.textAlign = "center"; ctx.fillText(TL.subText, 960, 540); ctx.textAlign = "left"; ctx.globalAlpha = 1; }
 }
 function drawPaperPip(t) {
   const x = pipX(t), lift = pipLift(t), { sx, sy } = pipSquash(t), th = antenna(t);
@@ -218,5 +218,5 @@ function seek(t) {
     }
   }
 }
-SM.film({ dur: TL.dur, fonts: ["700 150px Caveat"], render: (t) => seek(t) });
+SM.film({ dur: TL.dur, fonts: ["700 150px Caveat", { font: "400 150px 'Secular One'", he: true }, { font: "800 150px Rubik", he: true }], render: (t) => seek(t) });
 </script></body></html>

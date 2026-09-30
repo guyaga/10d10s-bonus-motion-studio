@@ -39,7 +39,7 @@ Our strongest lab result. The model can't draw ink art alone; image models can't
 
 - **Art:** 4 keyframes with a character reference, palette-locked
 - **Motion:** Kling for hero shots, code for type, wipes, speed lines
-- **Type:** Karantina / Anton slams, one idea per screen
+- **Type:** Karantina 700 slams at big sizes (Anton for Latin), Heebo labels and number runs, one idea per screen
 - **Sound:** Real music + foley on events
 - **Check:** Vary transitions; read at phone size
 - **Techniques:** hybrid, flf, refskill, score

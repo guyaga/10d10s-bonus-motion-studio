@@ -51,6 +51,18 @@ export const SFX = {
   // --- paper / wood ---
   paper: ({ dur = 0.6, seed = 59 } = {}) => { const r = rngOf(seed); let b1 = 0, b2 = 0; return buf(dur, (i, k, p) => { b1 += (r() - b1) * 0.35; b2 += (b1 - b2) * 0.35; const gate = Math.pow(Math.abs(Math.sin(k * 6.283 * 7.3)), 3); return (b1 - b2) * gate * Math.sin(Math.PI * p) * 1.4; }); },
   chest: ({ seed = 61 } = {}) => { const r = rngOf(seed); let ph = 0, y = 0; const creak = buf(1.2, (i, k, p) => { ph += (2 * Math.PI * (140 + 60 * Math.sin(p * 9) + 30 * r())) / SR; y += lpA(900) * (sq(ph / 6.283) - y); return y * Math.sin(Math.PI * p) * 0.35; }); const s = SFX.shimmer({ seed }); const L = new Float32Array(creak.L.length + s.L.length); L.set(creak.L); for (let i = 0; i < s.L.length; i++) L[Math.round(0.9 * SR) + i] = (L[Math.round(0.9 * SR) + i] || 0) + s.L[i]; return { L, R: L.slice() }; },
+  // --- craft tools (batch 2: M-07, M-08, M-10, M-13, M-22) ---
+  /** scissors: two damped metallic clicks (blade close) */
+  snip: ({ seed = 71, pitch = 1 } = {}) => { const r = rngOf(seed); return buf(0.16, (i, k) => { const c = (t0) => (k >= t0 ? Math.exp(-(k - t0) * 180) * (Math.sin(2 * Math.PI * 3400 * pitch * (k - t0)) * 0.6 + r() * 0.4) : 0); return (c(0) + c(0.055) * 0.8) * 0.55; }); },
+  /** palette knife dragged through paint: band-swept noise with grit */
+  scrape: ({ dur = 0.5, seed = 73 } = {}) => { const r = rngOf(seed); let y = 0, y2 = 0; return buf(dur, (i, k, p) => { const fc = 900 + 2200 * p; y += lpA(fc) * (r() - y); y2 += lpA(fc * 0.5) * (y - y2); const grit = r() > 0.985 ? r() * 0.5 : 0; return ((y - y2) * 1.6 + grit) * Math.sin(Math.PI * p) * 0.8; }); },
+  /** fountain-pen nib scratch; drive loudness from the real pen speed in your own mix (gain per event) */
+  nib: ({ dur = 0.3, seed = 79 } = {}) => { const r = rngOf(seed); let hp = 0, prev = 0; return buf(dur, (i, k, p) => { const x = r(); hp = 0.9 * (hp + x - prev); prev = x; return hp * (0.5 + 0.5 * Math.abs(Math.sin(k * 6.283 * 23))) * Math.sin(Math.PI * p) * 0.35; }); },
+  /** whiteboard marker rub + a short squeak at the end of a stroke */
+  marker: ({ dur = 0.45, seed = 83 } = {}) => { const r = rngOf(seed); let y = 0, ph = 0; return buf(dur, (i, k, p) => { y += lpA(2600) * (r() - y); ph += (2 * Math.PI * (1250 + 200 * Math.sin(k * 40))) / SR; const sq2 = p > 0.8 ? Math.sin(ph) * (p - 0.8) * 2.5 : 0; return (y * 0.6 + sq2 * 0.25) * Math.sin(Math.PI * p); }); },
+  cap_click: () => buf(0.05, (i, k) => (Math.sin(2 * Math.PI * 2600 * k) + Math.sin(2 * Math.PI * 4100 * k) * 0.5) * Math.exp(-k * 160) * 0.5),
+  /** rubber stamp: a dull thud + a paper slap */
+  stamp_thud: ({ seed = 89 } = {}) => { const a = SFX.thud({ seed }), b = SFX.paper({ dur: 0.12, seed }); const n = Math.max(a.L.length, b.L.length), L = new Float32Array(n); for (let i = 0; i < n; i++) L[i] = (a.L[i] || 0) * 1.1 + (b.L[i] || 0) * 0.5; return { L, R: L.slice() }; },
   // --- beds ---
   drone: ({ dur = 4 } = {}) => buf(dur, (i, k, p) => (Math.sin(2 * Math.PI * 55 * k) * 0.6 + Math.sin(2 * Math.PI * 82.5 * k) * 0.3 + Math.sin(2 * Math.PI * 110.3 * k) * 0.12) * (0.8 + 0.2 * Math.sin(2 * Math.PI * 0.7 * k)) * Math.min(1, k / 0.8) * Math.min(1, (dur - k) / 1.2) * 0.5),
   storm_bed: ({ dur = 3.4, seed = 67 } = {}) => { // notification pings accelerating: "the noise" (T6)

@@ -12,7 +12,22 @@ const a = process.argv.slice(2), opt = (k, d) => { const i = a.indexOf("--" + k)
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ENGINE = opt("engine", process.env.GEMINI_API_KEY ? "gemini" : "whisper"), LANG = opt("lang", "he");
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "chk-"));
-const norm = (s) => String(s).replace(/<[^>]+>/g, "").replace(/[֑-ׇ]/g, "").replace(/[.,!?;:"'״׳()\[\]–—\-…]/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+// Transcribers write brand names in Latin ("ב-Claude Code") where the script has Hebrew ("בקלוד קוד"); both are the
+// same spoken words, so map Latin brand names to their Hebrew spelling and re-attach one-letter Hebrew prefixes.
+import { loadLexicon, aliasPairs } from "./lexicon.mjs";
+const LEX = loadLexicon(opt("script") || (a[0] && !a[0].startsWith("--") ? a[0] : null), opt("lexicon"));
+// Latin brand phrases (from references/pronounce.json) -> the Hebrew spelling a transcriber may use instead, longest first.
+const PHRASES = [...aliasPairs(LEX), ["chatgpt", "צאט גיפיטי"], ["sparta", "ספרטה"]].sort((x, y) => y[0].length - x[0].length);
+const escRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const norm = (s) => { let t = String(s).replace(/<[^>]+>/g, "").replace(/[֑-ׇ]/g, "").toLowerCase();
+  for (const [k, v] of PHRASES) t = t.replace(new RegExp(`(^|[^a-z])${escRe(k)}(?![a-z])`, "g"), `$1 ${v} `);
+  return t.replace(/[.,!?;:"'״׳()\[\]–—\-…]/g, " ").replace(/\s+/g, " ").trim()
+    .replace(/(^| )([בלמהושכ]) (?=\S)/g, "$1$2"); };
+// transliterated brand names come back in slightly different Hebrew spellings (פליירייט / פלייררייט): treat two words as
+// equal when they match after dropping the vowel letters א/ו/י and apostrophes, or differ by one letter (words of 5+ letters)
+const skel = (w) => w.replace(/[אוי'"]/g, "");
+const lev1 = (x, y) => { if (Math.abs(x.length - y.length) > 1) return false; let i = 0, j = 0, d = 0; while (i < x.length && j < y.length) { if (x[i] === y[j]) { i++; j++; continue; } if (++d > 1) return false; if (x.length > y.length) i++; else if (y.length > x.length) j++; else { i++; j++; } } return d + (x.length - i) + (y.length - j) <= 1; };
+const same = (x, y) => x === y || (skel(x) === skel(y) && skel(x).length >= 2) || (x.length >= 5 && y.length >= 5 && lev1(x, y));
 const nums = (s) => (String(s).match(/\d[\d,.]*/g) || []).map((x) => x.replace(/[,.]$/, "").replace(/,/g, ""));
 const wantNums = (l) => [...[].concat(l.num ?? []).map(String), ...nums(l.text)];   // lines.json: "num": "129" when the number is written in words
 function toWav(src, from, to) { const o = path.join(tmp, `a${Math.random().toString(36).slice(2)}.wav`); execFileSync("ffmpeg", ["-loglevel", "error", "-y", ...(from != null ? ["-ss", String(from)] : []), ...(to != null ? ["-to", String(to)] : []), "-i", src, "-ac", "1", "-ar", "16000", o]); return o; }
@@ -34,9 +49,9 @@ async function transcribe(file, expected) {
 function compare(expected, heard) { // word-level LCS diff on normalised text
   const A = norm(expected).split(" ").filter(Boolean), B = norm(heard).split(" ").filter(Boolean);
   const L = Array.from({ length: A.length + 1 }, () => new Array(B.length + 1).fill(0));
-  for (let i = A.length - 1; i >= 0; i--) for (let j = B.length - 1; j >= 0; j--) L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  for (let i = A.length - 1; i >= 0; i--) for (let j = B.length - 1; j >= 0; j--) L[i][j] = same(A[i], B[j]) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
   const miss = [], extra = []; let i = 0, j = 0;
-  while (i < A.length && j < B.length) { if (A[i] === B[j]) { i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) miss.push(A[i++]); else extra.push(B[j++]); }
+  while (i < A.length && j < B.length) { if (same(A[i], B[j])) { i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) miss.push(A[i++]); else extra.push(B[j++]); }
   miss.push(...A.slice(i)); extra.push(...B.slice(j));
   const score = A.length ? L[0][0] / A.length : 1; return { score, miss, extra };
 }
