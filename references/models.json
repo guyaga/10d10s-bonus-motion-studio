@@ -414,8 +414,8 @@
   "coders": {
     "_about": "The models that write scene code. Every script and doc reads the ids from here, so a new model is a one-line change: edit id. Check what your CLIs accept with: claude --help (--model takes an alias like fable or opus, or a full id) and codex exec --help (-m). Model list: https://docs.claude.com/en/docs/about-claude/models Checked 29.12.2026: the Anthropic model list also has Claude Opus 5.6 (claude-opus-5-6) and claude -p accepts it; to make it the everyday coder, change coders.opus.id and label.",
     "opus": {
-      "label": "Claude Opus 5.5",
-      "id": "claude-opus-5-5",
+      "label": "Claude Opus 5.6",
+      "id": "claude-opus-5-6",
       "cli": "claude",
       "role": "everyday coder and the director: plans, checks, fixes",
       "cost": "your Claude plan in Claude Code; API tokens only if you use ANTHROPIC_API_KEY"

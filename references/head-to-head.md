@@ -12,7 +12,7 @@ All coder ids live in `references/models.json` under `coders`; the defaults are 
 |---|---|---|---|
 | `fable` | Claude Fable 5.2 (`claude-fable-5-2`) | `claude -p --model <id>` | your Claude plan |
 | `astra` | GPT-6.3 Astra (`gpt-6.3-astra`) | `codex exec -m <id>` | your ChatGPT plan, no API cost |
-| `opus` | Claude Opus 5.5 (`claude-opus-5-5`) | this session (the director) | your Claude plan |
+| `opus` | Claude Opus 5.6 (`claude-opus-5-6`) | this session (the director) | your Claude plan |
 
 - Default pair: Fable vs Astra when Codex is installed and logged in; otherwise Fable alone (or Opus).
 - `node scripts/duel.mjs <film> --check` shows which coders are ready.

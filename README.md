@@ -49,7 +49,7 @@ Install the motion-studio skill from https://github.com/guyaga/10d10s-bonus-moti
 ## Which model writes the code
 | Model | Role | Runs through | Cost |
 |---|---|---|---|
-| Claude Opus 5.5 | everyday coder and the director: plans, checks, fixes | this Claude Code session | your Claude plan |
+| Claude Opus 5.6 | everyday coder and the director: plans, checks, fixes | this Claude Code session | your Claude plan |
 | Claude Fable 5.2 | contender A in the head-to-head | `claude -p` (headless) | your Claude plan |
 | GPT-6.3 Astra | contender B, when Codex is installed and logged in | `codex exec` | your ChatGPT plan, no API cost |
 
