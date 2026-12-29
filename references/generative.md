@@ -6,7 +6,7 @@ Use image and video models only for what code can't draw well (illustrated chara
 Before any scene, generate one sheet per character: front / three-quarter / back, a face close-up, 2–3 key poses, props. Every later keyframe passes the sheet (and any existing character reference) as an image reference. That's how the Spartan, the Oracle and the Hero stayed consistent across 14 scenes.
 
 ## 2. Keyframes
-- **Model**: Nano Banana Pro (`gemini-3-pro-image-preview`, up to 14 reference images, 2K, `imageConfig.aspectRatio`) or gpt-image. Needs `GEMINI_API_KEY` or `OPENAI_API_KEY`.
+- **Model**: GPT Image 2.5 Sunburst (default, `OPENAI_API_KEY`) or Nano Banana 3 (`--engine nano`, up to 14 reference images, `GEMINI_API_KEY`).
 - **One style paragraph shared by every prompt** (`_style` in a prompts JSON), then a per-scene prompt with composition, pose, camera angle and **where the empty space for type is** ("large empty flat crimson area on the left third for a headline").
 - One keyframe per scene; 12–16 for a 90–120 s film.
 - **Script**: `node scripts/gen/keyframes.mjs prompts.json [S01 S03] --out kf/raw --lock kf` — shared `_style`, global `_refs` (character sheets) plus per-shot `refs`, `_ar` (`16:9`, `9:16`, …), 2K, 4 at a time, cost logged. `--takes 2` gives options for the hero shots.
@@ -23,13 +23,13 @@ Per-shot prompt checklist (each item fixed a real problem in the shorts):
 - **Single panel, no panel borders** (Nano Banana adds manga panel lines on its own).
 
 ## 3. Clips (motion for hero moments)
-- **Image-to-video** from a keyframe: Kling 2.5 Turbo Pro via fal (`fal-ai/kling-video/v2.5-turbo/pro/image-to-video`, 5 s, about $0.35) was the film's workhorse. **First→last frame** (two keyframes) for transformations: Kling O3 (test 5, about $0.70 for 5 s).
+- **Image-to-video** from a keyframe: Happy Wan on fal is the default (5 s at 720p: $0.50 list price, often discounted). `--model kling` is Kling 4.5 Preview at 1080p (about $0.99), `--model seedance` is Seedance 2.6 (about $2.45 at 720p, the most film-like). All three also do **first→last frame** (`--last`) for transformations. Guy can make the same clips in Dreamina on his plan (`dreamina-canvas-cli`). The measurements further down come from Kling 2.5 and O3, which we no longer use.
 - Prompt the *motion only*, and restate the style lock and a negative prompt: *"Keep the exact flat manga ink style, the same three colours, the same faces and designs, no new objects, no text."* Negative: *"blur, colour shift, gold, brown, photorealistic, 3d render, text, morphing face, extra limbs, flicker."*
 - Describe one clear action plus one camera move ("slow camera push-in"). Clips move gently; keep code camera moves on top for energy.
-- **Script**: `node scripts/gen/clip.mjs kf/S03.png --prompt "..." --out clips/S03.mp4 [--last kf/S04.png] [--model v25|o3] [--from 0.3 --use 3.8] [--lut clips/manga.cube]` — submits to the fal queue, downloads, trims, re-encodes **all-intra** (`-g 1`, needed for seeking) at the keyframe's size, grades with the palette LUT (`palette-lock.mjs --lut clips/manga.cube` makes it; removes Kling's grey cast), and logs the cost.
+- **Script**: `node scripts/gen/clip.mjs kf/S03.png --prompt "..." --out clips/S03.mp4 [--last kf/S04.png] [--model happywan|kling|seedance] [--res 720p] [--from 0.3 --use 3.8] [--lut clips/manga.cube]` — submits to the fal queue, downloads, trims, re-encodes **all-intra** (`-g 1`, needed for seeking) at the keyframe's size, grades with the palette LUT (`palette-lock.mjs --lut clips/manga.cube` makes it; removes Kling's grey cast), and logs the cost.
 - Review a frame sheet of each raw clip and cut the bad tail (`--use`, or the scene's `clipUse`/`clipFrom` in the timeline): the film used only 3.8 s of the chest clip because a scroll covered the lens; a storm clip dissolved into a cream vortex in its last 1.5 s.
 - Standard tiers return 720p (softer ink lines); use Pro or upscale for hero shots. Clips can add a slight grey cast; palette-lock a frame to compare.
-- Talking presenters with speech: Veo 3.x fast (test 2, about $1.20 for 8 s).
+- Talking presenters with speech: use Happy Wan with a voice track (`happy-wan` skill), above all for Hebrew.
 - **Photoreal styles (M-34, M-35, M-36, M-40): no manga style lock.** The lock and negative above are for ink styles only. For a product or real-looking clip, lock *the product's own look* instead: "keep the exact product design, colours and materials; no text, no logos, no extra objects; one slow camera move". Negative: "morphing, warping, extra parts, text, logo, flicker". Never put "photorealistic" in the negative for these.
 - **Crop to the film size.** Kling sometimes returns an off-aspect frame (e.g. 1764×1176, 3:2, from a 1536×1024 still). Cover-crop and scale before use: `ffmpeg -i raw.mp4 -vf "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080:(iw-1920)/2:(ih-1080)/2" -c:v libx264 -g 1 -crf 16 -an clip.mp4` (shift the crop's y if the product sits high or low). Check the first and last frames: a push-in clip can end with the product cropped.
 
@@ -40,7 +40,7 @@ Per-shot prompt checklist (each item fixed a real problem in the shorts):
 - The end layer (price / offer / CTA) sits on a clip time where the whole product is visible. Callouts live in separate zones, and the title exits before the next callout enters.
 - Honest limit: drifting back plays motion in reverse (mist, water), which is subtle but visible. Prefer clips whose motion is mostly the camera.
 
-## 4. Costs we measured
+## 4. Costs we measured (older models, 2026)
 | Item | Cost |
 |---|---|
 | Nano Banana Pro 2K image | ≈ $0.13–0.14 |

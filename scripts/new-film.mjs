@@ -34,6 +34,8 @@ if (aspect === "9:16") {
   const v = path.join(out, "timeline-9x16.json"), t = path.join(out, "timeline.json");
   if (fs.existsSync(v)) fs.copyFileSync(v, t);
   else if (fs.existsSync(t)) { const T = JSON.parse(fs.readFileSync(t, "utf8")); [T.w, T.h] = [1080, 1920]; fs.writeFileSync(t, JSON.stringify(T, null, 1)); console.warn("note: this template has no vertical example; w/h set to 1080x1920 — recompose the layout"); }
+  else { const ix = path.join(out, "index.html"), h = fs.readFileSync(ix, "utf8"), h2 = h.replace(/\bw:\s*1920,\s*h:\s*1080\b/, "w: 1080, h: 1920");
+    if (h2 !== h) { fs.writeFileSync(ix, h2); console.warn("note: CONFIG set to 1080x1920 — recompose the layout for vertical"); } else console.warn("note: set w/h to 1080x1920 in this template's CONFIG yourself"); }
 }
 const q = (p) => `"${p.replace(/\\/g, "/")}"`;   // absolute, forward slashes: pastes into PowerShell, cmd and Git Bash
 const R = q(path.join(here, "render.mjs")), I = q(path.join(out, "index.html"));

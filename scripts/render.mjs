@@ -12,6 +12,7 @@
 //   node render.mjs <page.html> [--out out/video.mp4] [--fps 30] [--workers 3]   (size comes from the page: window.W/H; --w/--h override)
 //   node render.mjs <page.html> --stills 0,1.5,3        -> out/stills/*.jpg + out/sheet-stills.jpg (times in seconds)
 //   node render.mjs <page.html> --every 1.5             -> a still every 1.5 s + out/sheet.jpg (--sheet name.jpg to keep versions)
+//   node render.mjs <page.html> --fps 60 --beats 60,120 -> beat strips: frames F-2..F+2 around each beat, one row per beat, out/sheet-beats.jpg
 //   add --safe ig  to draw the Instagram Reels / TikTok / Shorts UI zones on 9:16 stills (debug only; a 16:9 page gets title-safe)
 //   options: --from 3 --to 9 (seconds, sample renders)  --q "k=v" (query string)  --cpu (disable GPU flags)
 // Two formats (references/formats.md): the page reads ?ar= via SM.format() and sets window.W/H, so the size follows it.
@@ -101,8 +102,12 @@ if (!(DUR > 0)) { console.error("window.DUR must be a positive number of seconds
   console.log(`[render] ${W}x${H} @ ${FPS} fps, ${DUR}s`); }
 
 // ---------- stills / contact sheet mode ----------
-if (opt("stills") || opt("every")) {
-  const times = opt("stills") ? opt("stills").split(",").map(Number)
+if (opt("stills") || opt("every") || opt("beats")) {
+  // --beats F1,F2,... (frame numbers at --fps): 5 frames around each beat (F-2..F+2), one row per beat -> out/sheet-beats.jpg.
+  // Frames wrap around the end, so a loop's last beat shows its seam (references/directing.md, "Beat strips").
+  const NF = Math.round(DUR * FPS), BEATS = opt("beats") ? opt("beats").split(",").map(Number) : null;
+  const times = BEATS ? BEATS.flatMap((F) => [-2, -1, 0, 1, 2].map((d) => +((((F + d) % NF) + NF) % NF / FPS).toFixed(5)))
+    : opt("stills") ? opt("stills").split(",").map(Number)
     : [...Array(Math.floor(DUR / +opt("every")) + 1).keys()].map((i) => +(i * +opt("every")).toFixed(3));
   const dir = path.join(outDir, `stills${SFX}`); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
   // --safe ig: draw the Instagram Reels / TikTok / Shorts UI zones over each still (debug sheets only, never in renders).
@@ -128,13 +133,13 @@ if (opt("stills") || opt("every")) {
   }
   await probe.browser.close();
   // tile by aspect: landscape 4 x 640 px, portrait 8 x 300 px (keeps a 9:16 sheet viewable in one image)
-  const portrait = H > W, cols = Math.min(portrait ? 8 : 4, times.length), rows = Math.ceil(times.length / cols), tw = portrait ? 300 : 640;
+  const portrait = H > W, cols = BEATS ? 5 : Math.min(portrait ? 8 : 4, times.length), rows = Math.ceil(times.length / cols), tw = BEATS ? (portrait ? 216 : 384) : portrait ? 300 : 640;
   // ffmpeg can't glob on Windows: tile via a concat list instead
   const list = path.join(dir, "list.txt");
   fs.writeFileSync(list, fs.readdirSync(dir).filter((f) => f.endsWith(".jpg")).sort().map((f) => `file '${f}'\nduration 1`).join("\n"));
   // --every writes out/sheet.jpg (the contact sheet); --stills writes out/sheet-stills.jpg so a key-action strip never
   // overwrites the contact sheet. --sheet <name> picks any name (e.g. --sheet sheet-v2.jpg).
-  const sheet = path.join(outDir, opt("sheet") || (opt("stills") ? `sheet-stills${SFX}.jpg` : `sheet${SFX}.jpg`));
+  const sheet = path.join(outDir, opt("sheet") || (BEATS ? `sheet-beats${SFX}.jpg` : opt("stills") ? `sheet-stills${SFX}.jpg` : `sheet${SFX}.jpg`));
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", list, "-vf", `scale=${tw}:-1,tile=${cols}x${rows}:padding=6:color=black`, "-frames:v", "1", "-q:v", "3", sheet]);
   console.log(`stills: ${dir}\nsheet: ${sheet}\ntimes: ${times.join(", ")}`);
   if (opt("compare")) { // no-regression check: PSNR of each still vs the same-named still in a baseline folder

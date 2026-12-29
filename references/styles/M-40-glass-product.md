@@ -4,6 +4,9 @@
 
 **Use it for (members):** product / course / service launch, product or feature reveal, local business promo — the piece ends on a practical layer (date / offer / CTA) held ≥1.5 s. Also good for: premium product teasers (a fictional or your own product), tech hardware.
 
+## Night and Day pair with M-48
+- M-40 is the **Night** preset of the Studio Product family (black studio, glass, strip-light reflections, one accent glow, bloom); M-48 Studio Product Film is the **Day** preset (light studio, satin ceramic and chrome, no glow, no bloom). The looks are opposites, so they stay two cards, but they share one motion section and one starting file: the reference build `M-48/index.html` (not shipped in this public repo; the recipe here is complete) (see M-48's Motion, Structure and Build recipe). Swap in this card's look and the glass stack below; keep M-48's springs, beat grid, explode and re-seat, contact shadows, radiance-only glint and template lockup.
+
 ## Look
 - Palette: infinite black studio; white strip-light reflections; one accent glow.
 - Texture & drawing: clear/frosted glass outlined by long strip lights behind and beside it, metal edges catching light, slow light sweeps.
@@ -14,9 +17,9 @@
 - Right-to-left layout: text blocks anchored right, hierarchy starts top-right, steps / lists / counters / callouts / reveals run right→left, the CTA sits where the eye ends; no Latin-first lines.
 
 ## Motion
-- Eases & acting: slow, luxurious; one sharp highlight sweep.
+- Eases & acting: the shared Studio Product motion from M-48: springs as damping ratios on a 120 BPM beat grid (lid 0.6, parts 0.65–0.7 with a 0.5 follow-through, seats 0.8 with a magnetic dip), anticipation held through the frame before the beat, secondary parts 4 frames behind, camera on ease-in-out-quart / ease-out-expo only; the night look keeps it slower (100–110 BPM) with one sharp highlight sweep.
 - Frame rate: 30/60 fps.
-- Camera: slow orbit, macro close-ups, exploded view.
+- Camera: never parked: a slow orbit, one push-in, a crane-out that leads the exploded view, a truck to the lockup (M-48's camera grammar), plus macro close-ups on the glass.
 - Signature transitions: a light sweep crosses the frame into the next shot.
 
 ## Structure (20–30 s)
@@ -35,7 +38,7 @@
 - Master to −14 LUFS (`scripts/mux.mjs`); transcribe the final mix (`scripts/voice/check.mjs`).
 
 ## Build recipe
-- template three: a tiny scene of emissive strips as the environment (not a photo HDRI), physical glass material, bloom. The approved glass stack (it took two review rounds to find):
+- Start from `assets/styles/builds/M-48/index.html` (shared motion, composite pipeline and lockup), switch the composite backdrop to the black studio, and replace the ceramic product with the glass stack. Template three: a tiny scene of emissive strips as the environment (not a photo HDRI), physical glass material, bloom. The approved glass stack (it took two review rounds to find):
   1. **ONE thick transmissive glass body** with a heavy base. Nested transmissive meshes can't see each other in three.js: a transparent shell + transmissive liquid read as an empty double-walled bottle.
   2. **An opaque, volume-shaded liquid** inside it: a depth gradient, refracted light bands from the off-frame strips, a fresnel edge and a bright meniscus rim.
   3. **Strip lights off-frame**, seen only as reflections (per-frame PMREM from the emissive strips). Visible strips behind the product read as white bars slicing the frame.

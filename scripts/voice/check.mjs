@@ -3,10 +3,11 @@
 //   node check.mjs lines.json [--dir vo] [--only L03] [--write-words timeline.json]      per-line check
 //   node check.mjs --mix film.mp4 --script lines.json [--from 17 --to 25]                   final-mix check (whole film or a window)
 //   options: --engine gemini|whisper (default gemini if GEMINI_API_KEY is set)  --lang he|en  --model small|large-v3 (whisper)
-// Gemini (gemini-3.7-flash) needs no download and was reliable for match/mismatch in every lab short; its word onsets are
+// Gemini (gemini-helium) needs no download and was reliable for match/mismatch in every lab short; its word onsets are
 // loose (±0.2 s). faster-whisper (pip install faster-whisper; large-v3 ≈ 3 GB for Hebrew) gives tighter word timings.
 // Exit code 2 if anything mismatches, so it can gate a delivery. Numbers and the last line (the CTA) are called out
 // separately: a masked "עשרים" turned the price 129 into 189 in a lab short's final mix.
+import { model } from "../models.mjs";
 import fs from "node:fs"; import path from "node:path"; import os from "node:os"; import { execFileSync, spawnSync } from "node:child_process"; import { fileURLToPath } from "node:url";
 const a = process.argv.slice(2), opt = (k, d) => { const i = a.indexOf("--" + k); return i >= 0 ? a[i + 1] : d; };
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -40,7 +41,7 @@ async function transcribe(file, expected) {
     const j = JSON.parse(r.stdout); return { heard: j.text, numbers: nums(j.text), words: j.words.map((w) => ({ w: w.w, t0: w.start, t1: w.end })) };
   }
   if (!ai) { const { GoogleGenAI } = await import("@google/genai"); ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY }); }
-  const r = await ai.models.generateContent({ model: opt("gemini-model", "gemini-3.7-flash"), contents: [{ role: "user", parts: [
+  const r = await ai.models.generateContent({ model: opt("gemini-model", model("vision")), contents: [{ role: "user", parts: [
     { inlineData: { mimeType: "audio/wav", data: fs.readFileSync(file).toString("base64") } },
     { text: `Transcribe this ${LANG === "he" ? "Hebrew" : "English"} narration EXACTLY as spoken (${LANG === "he" ? "Hebrew script; keep Latin words like AI, ChatGPT, Claude in Latin" : "plain text"}). Keep numbers exactly as SPOKEN in "heard" (words, not digits), and ALSO list every spoken number as digits in "numbers" (e.g. heard "מאה עשרים ותשע" -> numbers ["129"]). Ignore music and sound effects. Reply JSON: {"heard":"...","numbers":["..."],"words":[{"w":"...","t0":0.0,"t1":0.3}]}` + (expected ? ` For reference only (do not copy it; report what you HEAR), the script is: "${expected}"` : "") },
   ] }], config: { responseMimeType: "application/json" } });

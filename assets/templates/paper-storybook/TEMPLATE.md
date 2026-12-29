@@ -14,3 +14,8 @@ Proven: lab test T4 (7/10). Mode: model only (+ TTS).
 - The character barely acted: head bob and blinks only. Add anticipation, a gesture per line and a walk (see anim2d-craft).
 - Loudness lip sync is subtle at small sizes. Frame the narrator bigger at key lines.
 - Give the ending a real final beat; don't let it simply stop.
+
+## Torn-paper variant (lab M-50)
+- `torn-helpers.js` sits next to `index.html`: `const TP = TornPaper({ W, H, S })`, one `TP.makeTear({ seed, A, B, flapAt, fly, rot, odir, orot })` per scene change (A and B on the frame edge), and inside the tear window `TP.drawTear(ctx, tear, oldPageCanvas, newPageCanvas, t - T)`. `TP.window` gives the window relative to T.
+- Each page is drawn into its own full-frame canvas; outside the windows draw only the current page.
+- Proven in the lab (M-50, merged into M-02); full working film in `assets/styles/builds/M-02-torn/` (index.html, schedule.js, sound/score.mjs, torn-test.html); the crayon tile, `cut`, `crayon` and `drawNote` are in its index.html.

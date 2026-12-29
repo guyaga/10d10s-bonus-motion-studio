@@ -31,6 +31,20 @@ Frames render out of order and in parallel workers. Anything that depends on the
 - No state carried between frames. Springs and follow-through are closed-form functions of time since their trigger (`SM.spring`).
 - GSAP is fine if the timeline is paused and you call `tl.seek(t)` inside `render`.
 
+## Loops by construction
+A seamless loop is designed, not trimmed (method after @flxrnc; every round-3 loop closed this way).
+- **Render frames 0 … N−1, never N.** Frame N is frame 0 again; showing it twice is the hiccup at the seam. `DUR` = N / fps exactly.
+- **Drive every cyclic motion from phase = frame / N with whole-number cycles:** a square turns exactly 90° per loop, a wave completes exactly 2 cycles, a breath runs 4 times. Organic drift: sample a 2-D noise along a circle (x = r·cos 2πφ, y = r·sin 2πφ) so it returns to its start, or sum a few sines with whole cycles per loop (`SM.noise` is 1-D and does not wrap).
+- **Match pose and velocity at the seam.** Put the seam where motion is slowest (a drop's apex, a held pose) or make one phase function cross it unchanged (the M-41 rain falls through frame 0; the M-43 drop hangs at its apex). Springs and follow-through must be closed-form functions of time that wrap (a convolution over the last ~1.6 s, `springResp` in builds/M-47), never state carried between frames.
+- **Mechanisms from position, not time:** a reel's angle from the film position F (θ = ∫dF / r), with F(N) = F(0); a coasting part gets exactly 2π of free spin.
+- **Two different shapes can loop** (character → word → character) with an offscreen identity swap: a cube that leaves the top of the frame as the word's "O" returns as a leg cube; nobody sees it.
+- **Frame 0 is a finished composition** (it is the poster and the first thing a GIF shows while it loads). No black opener.
+- **Sound loops too:** score over two loops and keep the second, so tails wrap across the seam (audio.md §6).
+- **Check:** the luma (or PSNR) step from frame N−1 to 0 must sit within the neighbouring steps (M-41: 5.81 vs 6.13–6.56); `ffmpeg -stream_loop 2 -i loop.mp4 -c copy loop_check.mp4` and watch the seam.
+
+## Studio finish for 2D canvases
+Canvas 2D films get the same finish as 3D (three TEMPLATE.md "Studio finish"): draw each subframe into the 2D canvas, upload it as a texture, add it into a WebGL2 RGBA16F target with ONE/ONE blending after sRGB→linear, then divide by the sample count and convert back with a 1/255 dither. 12 samples over a 0.45-frame shutter opened at t, Halton (2,3) jitter, `?hq=1` at 2x, Lanczos down. Working code: `assets/styles/builds/M-44/index.html` and `M-49/index.html`. Draw screen text from the frame time and the world from the subframe time.
+
 ## Video inside a film
 Browsers can only seek to keyframes quickly. Re-encode every clip all-intra before using it:
 ```

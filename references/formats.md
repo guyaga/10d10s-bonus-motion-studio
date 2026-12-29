@@ -69,7 +69,7 @@ Rules that keep the native output identical:
 
 ## 5. Art, 3D and footage
 **Illustrated / image plates.** Never crop to a sliver. If the plate's short side covers under ~60 % of the target frame, pan inside the plate (if it has the height), re-lay the layers, or generate a **companion plate** for the other orientation:
-- Generate it with the original plate as the reference image: Codex GPT Image 2 (the route the catalog used), or `scripts/gen/keyframes.mjs` with the plate in `refs` and `"ar": "9:16"`. With Codex, **pass a JPEG copy of the reference**: PNG refs can fail silently (Codex reports "Unknown filter method" and saves the reference itself as the result). Check the output's size matches the requested aspect before using it.
+- Generate it with the original plate as the reference image: GPT Image 2.5 (`gpt2-image` skill), or `scripts/gen/keyframes.mjs` with the plate in `refs` and `"ar": "9:16"`. With Codex, **pass a JPEG copy of the reference**: PNG refs can fail silently (Codex reports "Unknown filter method" and saves the reference itself as the result). Check the output's size matches the requested aspect before using it.
 - Prompt with explicit bands: a quiet band for text, the subject band, a quiet band for the UI zone. Codex under-delivers percentages ("0–40 % wall" came out ~30 %), so name what must stay out: "the roof, arch and awning must all start BELOW 46 %".
 - **Mirror padding**: a 2:3 plate that can't cover 9:16 at the zoom you need can be padded to the exact aspect by mirroring a plain band (wall, table). Mirroring the top band drops the subject lower and leaves the wall for type.
 - Code-derived layers (ink extraction, glow masks, stroke reveals) usually run unchanged on the companion plate; re-check thresholds on the sheet.
@@ -115,3 +115,24 @@ node scripts/render.mjs film/index.html --stills 1,3,5,7,9 --compare film/_base/
 - [ ] No empty bands, no crop to a sliver, no clipped glyph at rest
 - [ ] Native regression checked with `--compare` (≥ 70 dB, or inf with `--cpu`)
 - [ ] Adapted master via `mux.mjs --audio-from`, delivered with `-9x16` / `-16x9` names
+
+## 9. Export for X (GIF and MP4)
+After @flxrnc's export notes and X's media limits; proven on M-41, M-43 and the 02 lab loop.
+| Spec | GIF | Video |
+|---|---|---|
+| Size | ≤ 15 MB | 140 s without Premium |
+| Frame | up to 1280 wide, **at most 1080 high** | 1920x1080 for 16:9; aspect between 1:3 and 3:1 |
+| Frames | **at most 350** (24 fps → 14.5 s max) | up to 60 fps |
+| Format | one palette, loops forever | H.264 High, yuv420p, AAC, `+faststart` |
+```
+# GIF: 24 fps from the grain-free 1080p render, one palette for the whole clip (square: 1080, never 1200 high)
+ffmpeg -i out/video1080.mp4 -vf "fps=24,scale=1080:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" -loop 0 out/raw.gif
+python -I -X utf8 scripts/gifdelay.py out/raw.gif final.gif 4,4,4,4,4,5     # the 40/50 ms trick
+# MP4 for an X post
+ffmpeg -i final.mp4 -c:v libx264 -profile:v high -pix_fmt yuv420p -crf 18 -c:a aac -b:a 192k -movflags +faststart final-x.mp4
+```
+- **The 40/50 ms trick.** GIF delays are stored in hundredths of a second, so a 24 fps frame (41.7 ms) can't be stored exactly; ffmpeg rounds every frame to 40 ms and the loop runs 4% fast, off the beat grid. `scripts/gifdelay.py` rewrites the delays as five frames at 4 cs and one at 5 cs (250 ms per 6 frames = exactly 24 fps): a 6 s loop stays 6.00 s, a 10 s loop 10.00 s.
+- **350-frame cap:** at 24 fps that is 14.5 s; a 4–10 s loop (96–240 frames) fits. Longer pieces go as MP4.
+- **Max 1080 high:** a 16:9 GIF at 1080 high is wider than X allows; scale 16:9 to 1280 (or 720) wide, square to 1080x1080.
+- **GIF size is motion, not dither:** grain made one GIF 23.8 MB (11.2 MB from the grain-free render), and 1,056 moving cubes changed every pixel (38 MB at 1200 px; 14 MB at 720 px and 112 colours). Build from the pre-grain video, then shrink width or colours (`palettegen=max_colors=112`); turning dither off saves only ~5%.
+- **Loop check:** play it three times back to back (`ffmpeg -stream_loop 2 -i final.mp4 -c copy loop_check.mp4`) and watch the seam (contract.md, "Loops by construction").

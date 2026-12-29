@@ -49,7 +49,8 @@ const pad = portrait ? Math.round(size * 0.2) : 9;
 // wrap: max chars per line, max lines per cue; overflow becomes the next cue (timed by its share of characters)
 const MAXC = +opt("max-chars", portrait ? 22 : 60), MAXL = +opt("max-lines", 2);
 function wrapLines(text) {
-  const words = text.replace(/\\N|\n/g, " ").split(/\s+/).filter(Boolean), out = []; let cur = "";
+  // split on ordinary spaces only, so a no-break space (U+00A0) keeps a phrase like "THIS IS SPARTA" on one line
+  const words = text.replace(/\\N|\n/g, " ").split(/[ \t\r\n]+/).filter(Boolean), out = []; let cur = "";
   for (const w of words) { if (cur && (cur + " " + w).length > MAXC) { out.push(cur); cur = w; } else cur = cur ? cur + " " + w : w; }
   if (cur) out.push(cur); return out;
 }
