@@ -97,4 +97,4 @@ BRAND:
 - The reference build, its BRAND default and the sample use the Claude mascot (Anthropic's). For your own films swap in a neutral original character (or the member's own logo grid) as the hero.
 
 ## Sample
-- Reference sample: `assets/styles/samples/M-42.mp4` (+ `M-42.jpg`). Build: `assets/styles/builds/M-42/` (`index.html`, `frames/default/01–03.jpg`, `lib/motion.js`, `audio.mjs`, `master.py`, `beats.sh`, `tools/stills.mjs` for capturing your own lesson frames, `tools/probe.mjs` for the face colour). Lab record: `D:/motion 2.0/lab/prod/C-step-out-of-lesson/`, lineage `lab/01-projection-booth` (v1 cube hero, v2 room and colour probe).
+- Reference sample: `assets/styles/samples/M-42.mp4` (+ `M-42.jpg`). Build: `assets/styles/builds/M-42/` (`index.html`, `frames/default/01–03.jpg`, `lib/motion.js`, `audio.mjs`, `master.py`, `beats.sh`, `tools/stills.mjs` for capturing your own lesson frames, `tools/probe.mjs` for the face colour). Lab record: the lab folder, lineage `lab/01-projection-booth` (v1 cube hero, v2 room and colour probe).

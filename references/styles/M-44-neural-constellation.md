@@ -92,4 +92,4 @@ DATA: קובץ data.json עם 5 פריטים: כותרת עד 12 מילים, ש�
 ```
 
 ## Sample
-- Reference sample: `assets/styles/samples/M-44.mp4` (+ `M-44.jpg`). Build: `assets/styles/builds/M-44/` (`index.html`, `data.json`, `sync-data.mjs`, `audio.mjs`, `measure.py`, `beats.sh`, `make-week.sh`, weekly steps in `render-week.md`). Lab record: `D:/motion 2.0/lab/prod/D-oracle-weekly/` (`final-9x16.mp4`), lineage `lab/03-neural-constellation`.
+- Reference sample: `assets/styles/samples/M-44.mp4` (+ `M-44.jpg`). Build: `assets/styles/builds/M-44/` (`index.html`, `data.json`, `sync-data.mjs`, `audio.mjs`, `measure.py`, `beats.sh`, `make-week.sh`, weekly steps in `render-week.md`). Lab record: the lab folder (`final-9x16.mp4`), lineage `lab/03-neural-constellation`.

@@ -135,4 +135,4 @@ QA: seeded noise only. window.PROBE(t) returns the animated values; check frames
 ```
 
 ## Sample
-- Reference sample: `assets/styles/samples/M-48.mp4` (+ `M-48.jpg`), score 7.5/10 against flxrnc's directed earbuds (gap: bud model, exploded hold width, ring legibility). Build: `assets/styles/builds/M-48/` (`index.html`, `audio.mjs`, `master.py`, `stems.sh`, `shots.mjs` one-browser stills, `probe.mjs` numeric audit, `beats.py`, `sheet.sh`). Lab record: `D:/motion 2.0/lab/styles/M-48-studio-product/`.
+- Reference sample: `assets/styles/samples/M-48.mp4` (+ `M-48.jpg`), score 7.5/10 against flxrnc's directed earbuds (gap: bud model, exploded hold width, ring legibility). Build: `assets/styles/builds/M-48/` (`index.html`, `audio.mjs`, `master.py`, `stems.sh`, `shots.mjs` one-browser stills, `probe.mjs` numeric audit, `beats.py`, `sheet.sh`). Lab record: the lab folder.

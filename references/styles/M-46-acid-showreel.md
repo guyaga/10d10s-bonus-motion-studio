@@ -141,4 +141,4 @@ QA: רצועות ביט (5 פריימים סביב כל ביט), דף פריימ
 - The reference build, its BRAND default and the sample use the Claude mascot (Anthropic's). For your own films swap in a neutral original character (or the member's own logo grid) as the hero.
 
 ## Sample
-- Reference sample: `assets/styles/samples/M-46.mp4` (+ `M-46.jpg`). Match its cube look and its end card before adding your own ideas. Build: `assets/styles/builds/M-46/` (`index.html`, `sound/score.mjs` + `synth.js` reading the `#sched` block, `tools/beats.py`, `tools/avcheck.py`). Lab record: `D:/motion 2.0/lab/styles/M-46-acid-showreel/`, lineage `lab/04-acid-showreel` v1/v2.
+- Reference sample: `assets/styles/samples/M-46.mp4` (+ `M-46.jpg`). Match its cube look and its end card before adding your own ideas. Build: `assets/styles/builds/M-46/` (`index.html`, `sound/score.mjs` + `synth.js` reading the `#sched` block, `tools/beats.py`, `tools/avcheck.py`). Lab record: the lab folder, lineage `lab/04-acid-showreel` v1/v2.

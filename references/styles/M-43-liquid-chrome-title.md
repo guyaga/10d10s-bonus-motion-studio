@@ -125,4 +125,4 @@ QA: סטילס בכל ביט, חמישה פריימים סביב הפגיעה, �
 ```
 
 ## Sample
-- Reference sample: `assets/styles/samples/M-43.mp4` (+ `M-43.jpg`). Build: `assets/styles/builds/M-43/` (`index.html` with `?name=` / `?label=`, `audio/score.html` + `render-audio.mjs`, `rounds/check.sh` beat sheet, `rounds/finish.sh` whole delivery, `rounds/gifdelay.py`). Lab record: `D:/motion 2.0/lab/prod/E-skill-drop-sting/` (`final.gif`, `out/names-sheet.jpg` for three names), lineage `lab/02-liquid-chrome`.
+- Reference sample: `assets/styles/samples/M-43.mp4` (+ `M-43.jpg`). Build: `assets/styles/builds/M-43/` (`index.html` with `?name=` / `?label=`, `audio/score.html` + `render-audio.mjs`, `rounds/check.sh` beat sheet, `rounds/finish.sh` whole delivery, `rounds/gifdelay.py`). Lab record: the lab folder (`final.gif`, `out/names-sheet.jpg` for three names), lineage `lab/02-liquid-chrome`.

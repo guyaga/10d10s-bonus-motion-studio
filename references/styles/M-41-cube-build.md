@@ -104,4 +104,4 @@
 - The reference build, its BRAND default and the sample use the Claude mascot (Anthropic's). For your own films swap in a neutral original character (or the member's own logo grid) as the hero.
 
 ## Sample
-- Reference sample: `assets/styles/samples/M-41.mp4` (+ `M-41.jpg`), the lab film with the Claude mascot (a lab film). Build: `assets/styles/builds/M-41/` (`index.html`, `sound/`, `tools/` incl. `beats.sh`, `finish.sh`, `gifdelay.py`, `avcheck.py`). Lab record: `D:/motion 2.0/lab/prod/A-cube-drop/` (`LAB.md`, `PROMPT.md`, `FOLLOWUPS.md`, `final-9x16.mp4`, `final.gif`).
+- Reference sample: `assets/styles/samples/M-41.mp4` (+ `M-41.jpg`), the lab film with the Claude mascot (a lab film). Build: `assets/styles/builds/M-41/` (`index.html`, `sound/`, `tools/` incl. `beats.sh`, `finish.sh`, `gifdelay.py`, `avcheck.py`). Lab record: the lab folder (`LAB.md`, `PROMPT.md`, `FOLLOWUPS.md`, `final-9x16.mp4`, `final.gif`).

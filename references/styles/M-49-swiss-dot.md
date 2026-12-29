@@ -110,4 +110,4 @@ QA: סטילס 5 פריימים סביב כל ביט בשני הפורמטים; 
 ```
 
 ## Sample
-- Reference sample: `assets/styles/samples/M-49.mp4` (+ `M-49.jpg`), topic "איך עובדים עם Claude: שלושה כללים", in Guy's brand. Build: `assets/styles/builds/M-49/` (`index.html` with every word as a URL parameter, `lib/motion.js`, `audio.mjs`, `master.py` + the closer sting, `beats.sh`, `finish.sh`). The 9:16 render is in the lab: `D:/motion 2.0/lab/styles/M-49-swiss-dot/final-9x16.mp4`.
+- Reference sample: `assets/styles/samples/M-49.mp4` (+ `M-49.jpg`), topic "איך עובדים עם Claude: שלושה כללים", in Guy's brand. Build: `assets/styles/builds/M-49/` (`index.html` with every word as a URL parameter, `lib/motion.js`, `audio.mjs`, `master.py` + the closer sting, `beats.sh`, `finish.sh`). The 9:16 render is in the lab: the lab folder.

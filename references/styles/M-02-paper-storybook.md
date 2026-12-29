@@ -117,4 +117,4 @@
 
 ## Sample
 - Reference sample: `assets/styles/samples/M-02.mp4` (if present) — match its look before adding your own ideas.
-- Torn-paper variant (merged from lab M-50, which is not a catalog code): `assets/styles/samples/M-02b.mp4` (+ `M-02b.jpg`); build `assets/styles/builds/M-02-torn/` (`index.html`, `schedule.js`, `torn-helpers.js` + `torn-test.html`, `sound/score.mjs`, `tools/`). Lab record: `D:/motion 2.0/lab/styles/M-50-torn-paper/` (score 7/10: the tear is a 9, the illustration a 6). The sample shows the crayon Claude mascot: before a club release, swap in a neutral character and re-render it.
+- Torn-paper variant (merged from lab M-50, which is not a catalog code): `assets/styles/samples/M-02b.mp4` (+ `M-02b.jpg`); build `assets/styles/builds/M-02-torn/` (`index.html`, `schedule.js`, `torn-helpers.js` + `torn-test.html`, `sound/score.mjs`, `tools/`). Lab record: the lab folder (score 7/10: the tear is a 9, the illustration a 6). The sample shows the crayon Claude mascot: before a club release, swap in a neutral character and re-render it.
