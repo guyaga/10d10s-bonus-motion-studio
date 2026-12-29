@@ -1,6 +1,6 @@
 # Gotchas from the round-3 lab (Oct 2026)
 
-Deduplicated from every "what broke" list in `D:\motion 2.0\lab` (01–06, v1 and v2, `prod/A`–`E`, styles M-46–M-51). Each line is a failure that cost a lab film a round; the fix is the rule. Older gotchas stay in SKILL.md "Gotchas we hit". Card-specific traps live in each card's Pitfalls.
+Deduplicated from every "what broke" list in the motion lab tests (styles M-46–M-51). Each line is a failure that cost a lab film a round; the fix is the rule. Older gotchas stay in SKILL.md "Gotchas we hit". Card-specific traps live in each card's Pitfalls.
 
 ## 3D (three.js)
 - **Reflection angles on flat faces are a number you can compute.** A flat face mirrors only about ±10° around the view ray, so a studio panel 14–30° off-axis never shows and a coloured strip there paints a stripe (lime on orange reads as yellow). A face at distance d with camera elevation e reflects elevation −atan((camY − y)/d): put a horizon strip or softbox inside that band (−4.5 to −7.6° on the chrome type), and a cube-face softbox at the mirror of the view direction. Flat glossy faces get neutral key/fill/rim; let bevels and clearcoat edges carry the gloss. Do the math before four probe rounds.

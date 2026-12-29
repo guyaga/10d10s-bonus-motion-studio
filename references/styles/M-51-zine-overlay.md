@@ -115,7 +115,7 @@
 ```
 
 ## Preset: Guy brand (two-ink riso on ivory)
-From the Agent Day look test (`D:\motion 2.0\lab\agent-day\look-zine\LOOK.md`). Nothing else on screen:
+From the look test. Nothing else on screen:
 
 | Role | Hex |
 |---|---|

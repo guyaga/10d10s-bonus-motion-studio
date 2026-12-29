@@ -81,7 +81,7 @@ Rules that keep the native output identical:
 - It doesn't fit: a new plate + clip for that format (Kling), not a crop.
 - A static edge above/below the clip: **extend from live pixels**. Place the clip at its own aspect lower in the tall frame and fill the missing wall above with a canvas that stretches and blurs the clip's own top ~100 rows, masked into the clip over ~100 px. It follows the light and camera push, with no seam (cheaper and more faithful than a plate or a new clip).
 
-**One generation at a time.** Run Codex and Kling jobs one after another, never in parallel. If several agents share the machine, guard each with a lock file (wait while it exists, create it, run, delete it in `finally`); on Guy's machine: `D:\Claude Animation\sparta-series\.codex.lock` and `.kling.lock`.
+**One generation at a time.** Run Codex and Kling jobs one after another, never in parallel. If several agents share the machine, guard each with a lock file (wait while it exists, create it, run, delete it in `finally`); for example `.codex.lock` and `.kling.lock` in the project folder.
 
 ## 6. Render, audio, delivery
 ```
