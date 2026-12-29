@@ -23,10 +23,10 @@ Per-shot prompt checklist (each item fixed a real problem in the shorts):
 - **Single panel, no panel borders** (Nano Banana adds manga panel lines on its own).
 
 ## 3. Clips (motion for hero moments)
-- **Image-to-video** from a keyframe: Happy Wan on fal is the default (5 s at 720p: $0.50 list price, often discounted). `--model kling` is Kling 4.5 Preview at 1080p (about $0.99), `--model seedance` is Seedance 2.6 (about $2.45 at 720p, the most film-like). All three also do **first→last frame** (`--last`) for transformations. Guy can make the same clips in Dreamina on his plan (`dreamina-canvas-cli`). The measurements further down come from Kling 2.5 and O3, which we no longer use.
+- **Image-to-video** from a keyframe: Happy Wan on fal is the default (5 s at 720p: $0.50 list price, often discounted). `--model kling` is Kling 4.5 Preview at 1080p (about $0.99), `--model seedance` is Seedance 2.6 (about $2.45 at 720p, the most film-like). All three also do **first→last frame** (`--last`) for transformations. Every price is shown before anything is spent. Some notes below were measured on older models (Kling 2.5, O3); the advice still holds.
 - Prompt the *motion only*, and restate the style lock and a negative prompt: *"Keep the exact flat manga ink style, the same three colours, the same faces and designs, no new objects, no text."* Negative: *"blur, colour shift, gold, brown, photorealistic, 3d render, text, morphing face, extra limbs, flicker."*
 - Describe one clear action plus one camera move ("slow camera push-in"). Clips move gently; keep code camera moves on top for energy.
-- **Script**: `node scripts/gen/clip.mjs kf/S03.png --prompt "..." --out clips/S03.mp4 [--last kf/S04.png] [--model happywan|kling|seedance] [--res 720p] [--from 0.3 --use 3.8] [--lut clips/manga.cube]` — submits to the fal queue, downloads, trims, re-encodes **all-intra** (`-g 1`, needed for seeking) at the keyframe's size, grades with the palette LUT (`palette-lock.mjs --lut clips/manga.cube` makes it; removes Kling's grey cast), and logs the cost.
+- **Script**: `node scripts/gen/clip.mjs kf/S03.png --prompt "..." --out clips/S03.mp4 [--last kf/S04.png] [--model happywan|kling|seedance] [--res 720p] [--from 0.3 --use 3.8] [--lut clips/manga.cube]` — runs through the shared runner `scripts/video.mjs` (prints the price on every connected route and stops until you add `--yes`; picks the cheapest of fal, Pika or Higgsfield; never submits the same `--name` twice), downloads, trims, re-encodes **all-intra** (`-g 1`, needed for seeking) at the keyframe's size, grades with the palette LUT (`palette-lock.mjs --lut clips/manga.cube` makes it; removes Kling's grey cast), and keeps the job and its price in `jobs.json` next to the clip.
 - Review a frame sheet of each raw clip and cut the bad tail (`--use`, or the scene's `clipUse`/`clipFrom` in the timeline): the film used only 3.8 s of the chest clip because a scroll covered the lens; a storm clip dissolved into a cream vortex in its last 1.5 s.
 - Standard tiers return 720p (softer ink lines); use Pro or upscale for hero shots. Clips can add a slight grey cast; palette-lock a frame to compare.
 - Talking presenters with speech: use Happy Wan with a voice track (`happy-wan` skill), above all for Hebrew.
@@ -40,14 +40,15 @@ Per-shot prompt checklist (each item fixed a real problem in the shorts):
 - The end layer (price / offer / CTA) sits on a clip time where the whole product is visible. Callouts live in separate zones, and the title exits before the next callout enters.
 - Honest limit: drifting back plays motion in reverse (mist, water), which is subtle but visible. Prefer clips whose motion is mostly the camera.
 
-## 4. Costs we measured (older models, 2026)
+## 4. Costs (list prices, December 2026; live prices: `node scripts/video.mjs price ...`)
 | Item | Cost |
 |---|---|
-| Nano Banana Pro 2K image | ≈ $0.13–0.14 |
-| Kling 2.5 Turbo Pro, 5 s | ≈ $0.35 |
-| Kling O3 first→last, 5 s | ≈ $0.70 |
-| Veo 3.1 fast, 8 s with audio | ≈ $1.20 |
-| Full Sparta film (15 images, ~12 clips) | ≈ $6 |
+| Nano Banana 3 or GPT Image 2.5 keyframe, 2K | ≈ $0.04–0.14 |
+| Happy Wan 5 s, 720p | ≈ $0.50 (480p draft ≈ $0.25) |
+| Kling 4.5 Preview 5 s, 480p draft / 1080p | ≈ $0.33 / $1.23 |
+| Seedance 2.6 5 s, 720p (Pika / fal) | ≈ $1.22 / $2.55 |
+| Seedance 2.6 Flash 5 s, 720p draft on Pika | ≈ $0.41 |
+| A 25 s manga short (stills, 2 clips, narration) | ≈ $1.5–2 |
 
 ## 5. Rules
 - Original characters only. Public-domain archetypes (Spartan, oracle, lion-pelt demigod) in your own design are fine; never a studio's or an anime's existing character.

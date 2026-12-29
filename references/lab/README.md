@@ -1,5 +1,7 @@
 # LAB: test records
 
+> Model names in these records are the ones used at the time (Nano Banana Pro, Kling 2.5 / O3, Veo 3.1, gpt-image). The lessons still hold; the current models are in `references/models.json`.
+
 Seven tests, one per technique source, all with original characters. The T6 Spartan is the user's own likeness. Each record has the brief, the pipeline, key code, the prompts, what worked, the bugs caught and the lessons. The reusable code those records quote has been folded into this skill's scripts and templates (table at the end); the raw per-test snippets stay in the lab project, not in the skill.
 
 | # | Title | Technique | Mode | Score | Cost | Time | One-line lesson |

@@ -1,15 +1,19 @@
 # Where the video models run
 
-`scripts/gen_video.mjs` runs the same job on three routes. Models, endpoints and list prices are in
-`references/models.json` (one file, read by every script). Check them before a big batch: `node scripts/gen_video.mjs --prices`.
+Clips go through the shared runner `scripts/video.mjs` (the same file the seedance, kling and happy-wan skills ship), on
+three routes. `scripts/gen/clip.mjs` calls it for you and then trims, grades and re-encodes the clip for seeking.
 
 ```
-node scripts/gen_video.mjs --doctor      # what you have, and the next step in plain words
-node scripts/gen_video.mjs --model seedance-2.6 --image start.png --prompt "..." --duration 5 --out clips/a.mp4          # price only
-node scripts/gen_video.mjs --model seedance-2.6 --image start.png --prompt "..." --duration 5 --out clips/a.mp4 --yes    # run it
+node scripts/setup.mjs                    # what you have, and the next step in plain words (free)
+node scripts/video.mjs models             # models, lengths, what each is good for
+node scripts/video.mjs price --model kling-4.5 --duration 5 --resolution 480p --start kf/S03.png       # price on every route
+node scripts/video.mjs run   --model kling-4.5 --duration 5 --resolution 480p --start kf/S03.png --prompt "..." --name S03 --out clips --yes
+node scripts/video.mjs status --out clips # collect open jobs; never submits again
 ```
-Without `--yes` it prints the price on every route and stops. A submitted job is saved as `<out>.request.json`;
-running the same command again resumes it and never pays twice.
+Without `--yes`, `run` prints the price and stops. It picks the cheapest connected route (`--provider fal|pika|higgsfield`
+to choose). A `--name` already in `clips/jobs.json` is never submitted twice. Keys can sit in the environment or in a
+`.env` next to the scripts (copy `scripts/.env.example`). `scripts/gen_video.mjs` still works for older commands and
+for Happy Wan lip-sync to a voice track (`--audio`).
 
 ## 1. fal (the default)
 - **CLI first:** install genmedia, then connect it once.

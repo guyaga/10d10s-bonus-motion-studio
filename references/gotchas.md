@@ -1,6 +1,30 @@
 # Gotchas from the round-3 lab (Oct 2026)
 
-Deduplicated from every "what broke" list in the motion lab tests (styles M-46–M-51). Each line is a failure that cost a lab film a round; the fix is the rule. Older gotchas stay in SKILL.md "Gotchas we hit". Card-specific traps live in each card's Pitfalls.
+Deduplicated from every "what broke" list in the motion lab tests (styles M-46–M-51). Each line is a failure that cost a lab film a round; the fix is the rule. The core gotchas from the earlier labs come first. Card-specific traps live in each card's Pitfalls.
+
+## Core gotchas (earlier labs)
+- `window.READY` must be exactly `true` (not a Promise) and `window.DUR` a positive number — `SM.film()` handles both.
+- Fonts load from Google Fonts at render time, so rendering needs network. `FONT NOT LOADED` in the log is an error, not a warning: Hebrew silently falls back otherwise. Anton and most Latin display faces have no ₪ or Hebrew — set prices, times and the ₪ in Heebo, Rubik or Secular One (lining digits, a clear ₪).
+- Clips used inside pages must be all-intra (`-g 1`) or seeking stutters; `clip.mjs` does it. Clips often dissolve in their last 1–1.5 s: trim with `--use` / the scene's `clipUse`.
+- Pause cutting: silencedetect alone under-cuts AI or room-tone audio; give `cut.mjs` word timings (`--words`) so it cuts word gaps.
+- Palette-lock every generated keyframe (models drift; one ground came out (142,34,36) vs #B31317). Keyframe prompts: "single panel, no panel borders", say where the empty space is, say what must NOT be in the scene yet, and lock brand marks ("the chevron points UP like ^").
+- Grain at mux time only.
+- Titles must not start with dots or other neutral characters: the page picks text direction from the first character, so "...רגע" renders left-to-right with the words flipped. Write "רגע..." instead.
+- Burned subtitles with plain libass flip Hebrew punctuation and move Latin words; always use `voice/subs.mjs` (auto base direction + RLM marks, real pixel sizes, 9:16: 76 px, ≤2 lines, inside the Instagram safe zone x 60..960 / y 250..1500).
+- Brand names and ambiguous Hebrew: add them to `references/pronounce.json` (or a `pronounce.json` next to lines.json); the lexicon changes only what the voice reads, never the subtitles.
+- The renderer picks GPU flags per platform (Windows d3d11 — `--use-angle=gl` gave white frames) and falls back to CPU with a warning; it throws away one warm-up frame per worker so first frames aren't stale.
+- Never declare a global function named `render` in a page: `SM.film` owns `window.render` (it now guards the recursion and warns, but name yours `draw`).
+- Font check: pass `{ font: "400 96px 'Suez One'", he: true }` for faces that must carry Hebrew; a Latin-only face (Anton, Inter, VT323, Rubik Mono One) logs "no Hebrew glyphs" — never set Hebrew in it. In terminal/mono looks, give Hebrew its own right-aligned row in Heebo instead of a monospace face.
+- Importing a skill script (e.g. `audio/sfx.mjs`, `audio/music.mjs`) from your own project on Windows needs a file URL: `import(pathToFileURL("C:/.../sfx.mjs").href)` — a bare `C:/…` path throws ERR_UNSUPPORTED_ESM_URL_SCHEME.
+- Canvas `destination-out` cuts punch through to whatever is under the canvas (the previous scene): paint cut-out shapes into their own offscreen canvas, then composite.
+- 3D (`three` template): update every object before `composer.render()`; shader/emissive colours are linear (subtle glow ≈ 0.005–0.01); keep rim lights on so nothing is a silhouette.
+- When writing files from a shell, apostrophes inside heredocs can break quoting; prefer your file-writing tool. (Git Bash heredocs holding Hebrew + JS template literals failed with `unexpected EOF`.)
+- Hand-drawn looks (marker, crayon): get the look from Secular One (or Rubik for notes) with a same-colour outline stroke, not from a handwriting face — Hebrew handwriting faces are cursive or illegible as labels.
+- AI clips for photoreal styles (M-34/35/36/40): no manga style lock in the prompt; cover-crop the result to the film size (Kling can return 3:2). One 5 s clip can fill 8–10 s with `SM.remap` + `SM.drawVideoBlended` (references/generative.md §3b).
+- `mux.mjs` stops with a clear message when the mix is silent or NaN (usually an unclamped index or an event after the end) instead of an ffmpeg "Result too large".
+
+## Windows notes
+Use forward slashes or quoted paths; Python venvs live in `.venv/Scripts/python`; set `PYTHONIOENCODING=utf-8` for scripts that print Hebrew or arrows; ffmpeg can't glob on Windows (the scripts use concat lists). `#` or `%` in a folder name breaks ffmpeg — use lowercase-hyphen names.
 
 ## 3D (three.js)
 - **Reflection angles on flat faces are a number you can compute.** A flat face mirrors only about ±10° around the view ray, so a studio panel 14–30° off-axis never shows and a coloured strip there paints a stripe (lime on orange reads as yellow). A face at distance d with camera elevation e reflects elevation −atan((camY − y)/d): put a horizon strip or softbox inside that band (−4.5 to −7.6° on the chrome type), and a cube-face softbox at the mirror of the view direction. Flat glossy faces get neutral key/fill/rim; let bevels and clearcoat edges carry the gloss. Do the math before four probe rounds.

@@ -1,7 +1,11 @@
 #!/usr/bin/env node
-// Narration with Gemini 3.8 Flash TTS: one WAV per line, trimmed, measured, and (optionally) fitted to a target length.
-//   node tts.mjs lines.json [--voice Charon] [--out vo] [--takes 2] [--fit 22] [--max-pause 0.35] [--timeline timeline.json] [--only L03,L05]
-// Needs GEMINI_API_KEY (model: GEMINI_TTS_MODEL or gemini-3.8-flash-tts). Costs cents.
+// Narration: one WAV per line, trimmed, measured, and (optionally) fitted to a target length.
+//   node tts.mjs lines.json [--engine eleven|gemini] [--voice Charon] [--voice-id <id>] [--lang he] [--out vo] [--takes 2] [--fit 22] [--max-pause 0.35] [--timeline timeline.json] [--only L03,L05]
+// Engines (model ids from references/models.json):
+//   eleven  Eleven v4 (defaults.voice). The default when ELEVENLABS_API_KEY (or the old ELEVEN_API_KEY) is set. Voice: --voice-id,
+//           else ELEVENLABS_VOICE_ID, else the stock voice in models.json audio.eleven_v4.default_voice. About $0.10 per 1,000 characters
+//           on pay-as-you-go (plans use credits). Hebrew works on v4. A line's "tag" (e.g. "[confident]") is put in front of its text.
+//   gemini  Gemini 3.8 Flash TTS (defaults.tts_free, or GEMINI_TTS_MODEL). Needs GEMINI_API_KEY; free tier, cents on paid.
 // lines.json: [{ "id": "L01", "text": "…", "style": "epic manga trailer, low, confident" }, ...]  (or {"voice": "Charon", "lines": [...]})
 // Output: <out>/<id>.wav (trimmed, 24 kHz mono), <out>/dur.json, and "dur" written back into lines.json.
 // --fit <s>  TTS runs long (lab: +40% on a 25 s short). Recipe, in order: (1) re-take every line with a brisker delivery
@@ -17,8 +21,13 @@ import fs from "node:fs"; import path from "node:path"; import os from "node:os"
 import { loadLexicon, toSpoken } from "./lexicon.mjs";
 const a = process.argv.slice(2), opt = (k, d) => { const i = a.indexOf("--" + k); return i >= 0 ? a[i + 1] : d; };
 if (!a[0]) { console.error("usage: node tts.mjs lines.json [--voice Charon] [--fit 22] [--timeline timeline.json]"); process.exit(1); }
-const KEY = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY; if (!KEY) { console.error("set GEMINI_API_KEY"); process.exit(1); }
-const MODEL = process.env.GEMINI_TTS_MODEL || model("tts_free");
+import { M } from "../models.mjs";
+const EKEY = process.env.ELEVENLABS_API_KEY || process.env.ELEVEN_API_KEY;
+const ENGINE = opt("engine", EKEY ? "eleven" : "gemini");
+const KEY = ENGINE === "eleven" ? EKEY : process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
+if (!KEY) { console.error(ENGINE === "eleven" ? "set ELEVENLABS_API_KEY (or use --engine gemini with GEMINI_API_KEY)" : "set GEMINI_API_KEY (free key at https://aistudio.google.com/apikey), or ELEVENLABS_API_KEY for Eleven v4"); process.exit(1); }
+const MODEL = ENGINE === "eleven" ? model("voice") : process.env.GEMINI_TTS_MODEL || model("tts_free");
+const VOICE_ID = opt("voice-id", process.env.ELEVENLABS_VOICE_ID || M.audio?.[M.defaults.voice]?.default_voice);
 const lfile = path.resolve(a[0]), base = path.dirname(lfile), J = JSON.parse(fs.readFileSync(lfile, "utf8"));
 const LINES = Array.isArray(J) ? J : J.lines, VOICE = opt("voice", (!Array.isArray(J) && J.voice) || "Charon");
 const outDir = path.resolve(base, opt("out", "vo")); fs.mkdirSync(outDir, { recursive: true });
@@ -32,7 +41,18 @@ function extract(res) {
   const blocks = [...(res.outputs || res.output || []), ...(res.steps || []).flatMap((s) => s.content || [])];
   const b = blocks.find((x) => x && x.data && (!x.type || x.type === "audio" || String(x.mime_type || "").startsWith("audio"))); return b?.data;
 }
-async function speak(text, style) {
+async function speakEleven(text, tag) {
+  const body = { text: tag ? `${tag} ${text}` : text, model_id: MODEL, voice_settings: { stability: +opt("stability", 0.5), similarity_boost: +opt("similarity", 0.8) }, ...(opt("lang") ? { language_code: opt("lang") } : {}) };
+  for (let tr = 0; tr < 4; tr++) {
+    const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}?output_format=mp3_44100_128`, { method: "POST", headers: { "xi-api-key": KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (r.ok) return Buffer.from(await r.arrayBuffer());
+    if (![429, 500, 502, 503, 504].includes(r.status)) throw new Error(`Eleven TTS HTTP ${r.status}: ${(await r.text()).slice(0, 300)}`);
+    await new Promise((s) => setTimeout(s, 2000 * 2 ** tr));
+  }
+  throw new Error("Eleven TTS failed after retries");
+}
+async function speak(text, style, tag) {
+  if (ENGINE === "eleven") return speakEleven(text, tag);
   const block = { type: "text", text }; if (style) block.annotations = [{ type: "speech_metadata", style }];
   const body = { model: MODEL, input: [{ type: "user_input", content: [block] }], response_format: { type: "audio", mime_type: "audio/wav", sample_rate: 24000 }, generation_config: { speech_config: [{ voice: VOICE }] } };
   for (let tr = 0; tr < 4; tr++) {
@@ -53,8 +73,8 @@ function clean(src, dst, tempo = 1) { // trim head/tail silence, optionally cap 
 async function takeLine(l, style, n) { // n takes, keep the shortest (fastest clean delivery)
   let best = null;
   for (let k = 0; k < n; k++) {
-    const raw = path.join(tmp, `${l.id}_${k}.wav`), cl = path.join(tmp, `${l.id}_${k}_c.wav`);
-    fs.writeFileSync(raw, await speak(l.spoken, style)); clean(raw, cl); const d = dur(cl);
+    const raw = path.join(tmp, `${l.id}_${k}.${ENGINE === "eleven" ? "mp3" : "wav"}`), cl = path.join(tmp, `${l.id}_${k}_c.wav`);
+    fs.writeFileSync(raw, await speak(l.spoken, style, l.tag)); clean(raw, cl); const d = dur(cl);
     if (!best || d < best.d) best = { f: cl, raw, d };
   }
   return best;
@@ -75,7 +95,7 @@ for (const l of todo) { const o = path.join(outDir, `${l.id}.wav`); clean(got[l.
 fs.writeFileSync(path.join(outDir, "dur.json"), JSON.stringify(D, null, 1));
 fs.writeFileSync(lfile, JSON.stringify(J, null, 1));
 const sum = Object.values(D).reduce((s, x) => s + x, 0);
-console.log(`voice ${VOICE}: ${todo.length} line(s) -> ${outDir}  total ${sum.toFixed(2)} s${FIT ? `  (fit ${FIT} s: ${sum <= FIT + 0.05 ? "OK" : "STILL LONG — shorten the script"})` : ""}`);
+console.log(`${ENGINE === "eleven" ? `Eleven ${MODEL}, voice ${VOICE_ID}` : `Gemini ${MODEL}, voice ${VOICE}`}: ${todo.length} line(s) -> ${outDir}  total ${sum.toFixed(2)} s${FIT ? `  (fit ${FIT} s: ${sum <= FIT + 0.05 ? "OK" : "STILL LONG — shorten the script"})` : ""}`);
 if (opt("timeline")) {
   const tf = path.resolve(opt("timeline")), T = JSON.parse(fs.readFileSync(tf, "utf8")); let n = 0;
   for (const v of T.vo || []) { const id = path.basename(v.file || "", ".wav"); if (D[id] != null) { v.dur = D[id]; n++; } }

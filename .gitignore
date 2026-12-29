@@ -5,3 +5,5 @@ _renders/
 guide/
 preview/
 _port_backup/
+.env
+*.request.json

@@ -1,51 +1,50 @@
 ---
 name: motion-studio
-description: "Make motion-design videos, animations and AI-assisted films with code — Claude writes a seekable web page for every frame, adds AI keyframes/clips where code can't draw, narrates with TTS, scores and mixes sound, then renders fast with headless Chrome + ffmpeg. Includes a 50-style motion catalog (M-01…M-51, M-50 merged into M-02: manga ink, paper storybook with a torn-paper variant, watercolour, whiteboard, Swiss type, art deco, blueprint, risograph, data reels, isometric infographics, keynote UI, AI video + callouts, silent film, VHS, low-poly, glass and studio product films, cube builds, a projection booth, liquid chrome titles, neural constellation docs, light UI launch films, an acid showreel, a mascot on a timeline, a Swiss dot reel, a zine riso overlay and more) with working reference builds cross-referenced to 32 title styles (T-xx), six templates, keyframe/clip/TTS/check/subtitle scripts (AI clips with Happy Wan, Kling 4.5 or Seedance 2.6 on fal, Pika or Higgsfield, price first; models in one models.json; an optional Codex route where GPT-6.3 Astra writes scene code and Claude checks it), a 0.04 s/frame renderer, −14 LUFS mastering, and a lab of tested techniques. Use it whenever the user wants a video, promo, reel, short, explainer, trailer, animated title sequence, benefits video, manga/anime-style animation, kinetic typography, a narrated animation, a video from data, or to animate/edit something \"with code\" or \"with Opus\" — including Hebrew videos — even if they don't say \"motion design\"."
+description: "Make motion-design videos, animations and AI-assisted films with code. Claude writes a seekable web page for every frame; for the key scene two strong coding models (Claude Fable 5.2 and GPT-6.3 Astra through Codex) write it head to head, Gemini Helium and the edit-director skill judge the renders, and the winner builds the rest. AI storyboard stills (Nano Banana 3 or GPT Image 2.5), AI clips only where code can't draw (Seedance 2.6, Kling 4.5 or Happy Wan on fal, Pika or Higgsfield, price first), Eleven v4 or Gemini narration, sound effects, music mastered to -14 LUFS, and a fast headless-Chrome + ffmpeg renderer. Includes a 50-style catalog (M-01…M-51: manga ink, paper storybook, watercolour, whiteboard, Swiss type, art deco, blueprint, risograph, data reels, isometric infographics, keynote UI, AI video + callouts, VHS, low-poly, glass and studio product films, cube builds, liquid chrome titles, neural constellation docs, light UI launch films, an acid showreel, a voxel mascot, a Swiss dot reel, a zine overlay and more), six templates and a lab of tested techniques. Use it whenever the user wants a video, promo, reel, short, explainer, trailer, animated title sequence, kinetic typography, a narrated animation, a video from data, or to animate something \"with code\", \"with Opus\", \"with Fable\" or \"with Codex\", including Hebrew videos, even if they don't say \"motion design\"."
 ---
 
 # Motion Studio
 
-Make films the way our lab proved works: **Claude writes a web page whose picture is a pure function of time, the renderer captures it frame by frame, and sound is built from the same timeline.** Image/video models supply only what code can't draw.
+**Claude writes a web page whose picture is a pure function of time; the renderer captures it frame by frame; sound is
+built from the same timeline.** Image and video models supply only what code can't draw. The scene that carries the piece
+is written by two strong coding models head to head, and the better one builds the rest.
 
-What's in this skill:
-- `scripts/`
-  - `new-film.mjs` start from a template (`--list`, `--aspect 9:16`) · `render.mjs` fast capture, contact sheets, `--serve` live preview (frame size is read from the page) · `mux.mjs` −14 LUFS master + grain · `palette-lock.mjs` lock images to the palette, `--lut` for clips
-  - `gen/keyframes.mjs` GPT Image 2.5 or Nano Banana 3 keyframes (shared style, reference images, 16:9/9:16, `--lock`) · `gen/clip.mjs` Happy Wan, Kling 4.5 or Seedance 2.6 image-to-video or first→last frame, trimmed, all-intra, palette-graded
-  - `voice/tts.mjs` Gemini 3.8 TTS per line, trimmed, `--fit <seconds>`, pronunciation lexicon (`references/pronounce.json`, spoken text only) · `voice/check.mjs` transcribe-back check of every line **and the final mix** · `voice/subs.mjs` burned-in subtitles that render Hebrew/RTL correctly (+ `.srt`)
-  - `audio/mix.mjs` voice-first mix from the timeline (+ masking warning) · `audio/eleven.mjs` ElevenLabs SFX + scored music · `audio/sfx.mjs` 33 synthesized sounds (incl. snip, scrape, nib, marker, cap_click, stamp_thud) · `audio/music.mjs` no-API score by genre preset (lofi, swing, synthwave, taiko, acoustic, piano, strings 3/4, festive, noir; `--hits` on the picture's events) · `audio/mouth.mjs` lip-sync envelope · `audio/events.mjs`
-  - `gifdelay.py` X GIF frame delays (40/50 ms trick, formats.md §9) · `deliver.mjs` catalog/web delivery: bitrate-capped master, a ≤2 MB muted 720p loop (two-pass, light denoise), poster, black check that also catches single black frames (`--check` runs only the check on any mp4)
-  - `footage/` `transcribe.py` word timings · `cut.mjs` pause/filler cutting · `verify.mjs` face-box check
-- `assets/templates/` — `manga-ink` (16:9 + 9:16 presets, benefit-video components), `paper-storybook`, `data-reel` (9:16), `talking-head`, `handmade-pixel`, `blank` (empty canvas on the film contract, the base for catalog styles without their own template), `three` (three.js scene: importmap, tone mapping, bloom, seeded, time-driven — for M-31, M-39, M-40; its TEMPLATE.md holds the **studio 3D finish**: 2x supersample, 0.45-shutter subframe motion blur, the autoClear bug, Lanczos, grain). Each renders out of the box with placeholder art.
-- **Style catalog** — `references/styles/INDEX.md` (50 motion styles, M-01…M-51; M-50 is merged into M-02) → one spec per style; `references/styles/TITLES.md` (T-xx title styles); `references/styles/USE-CASES.md` (member use cases + the practical end layer); `assets/styles/styles.json`; reference samples in `assets/styles/samples/`. `styles.json` still lists only M-01…M-40.
-- `assets/lib/motion.js` — deterministic helpers (easing incl. sine/quad, springs, seeded noise, `SM.chromaKey` for green-screen cels, shake, speed lines, halftone, slice/blade/splatter transitions, type slams, video seeking, the film contract; plus write-on strokes, RTL text reveals, stamps, gold + sheen, gradient halftone, seamless paper, iso + one-point perspective, camera keys with cuts, and clip remap/blending, `SM.runsRTL` for Hebrew lines with fixed-LTR numbers/prices/times (+ `SM.price` → "129 ₪"), `SM.badge` for pills sized from the measured text; unknown ease names throw a clear error — table in references/contract.md).
-- `references/` — read the ones the job needs (table in step 2).
+## The flow
+1. **Brief and style.** One round of questions, then a style from the catalog (or a new one).
+2. **Storyboard stills.** 4-6 key frames + the timing sheet. ✋ The user approves.
+3. **Head-to-head.** Two models write the key scene from the same spec. Both are rendered.
+4. **Judge.** Gemini Helium + the edit-director critique + your own look. ✋ The user picks (or merges).
+5. **Build the rest** with the winner. AI clips only where code can't draw them, price first.
+6. **Finish.** Narration, sound effects, music at −14 LUFS, a frame-sheet QA, fixes, delivery.
 
-## 0. First run in a project
-Check `node -v` (20+) and `ffmpeg -version`. Then install the script dependencies once (puppeteer + @google/genai):
+Models are never named in tasks or code: every id is in `references/models.json` (`coders` for the code writers,
+`defaults` for everything else). Details of steps 3-5: `references/head-to-head.md`.
+
+## 0. First run
 ```
-cd "<skill dir>/scripts" && npm install
+cd "<skill dir>/scripts" && npm install        # renderer + Gemini SDK, once
+node "<skill dir>/scripts/doctor.mjs"          # what is installed and connected, and the next step in plain words
 ```
-Optional keys (ask only if the chosen technique needs them): `GEMINI_API_KEY` (TTS, Nano Banana 3 keyframes, Gemini Helium checks), a video route for clips (fal via the genmedia CLI or `FAL_KEY`, `PIKA_API_KEY`, or the Higgsfield CLI: `node scripts/gen_video.mjs --doctor` says what is ready), `ELEVENLABS_API_KEY` (music, SFX; `ELEVEN_API_KEY` still works). A film can be made with none of them: code visuals + synthesized audio. Model names and prices: `references/models.json` (every script reads it). A voice in Eleven v4 comes from the elevenlabs skill when the user prefers it to Gemini TTS.
+A film made from code alone needs no keys and costs nothing. Each key adds a step: `GEMINI_API_KEY` (Nano Banana 3
+stills, Gemini TTS, the Gemini Helium judge), `OPENAI_API_KEY` + the gpt2-image skill (GPT Image 2.5 stills),
+`ELEVENLABS_API_KEY` (Eleven v4 narration, music, SFX; the old `ELEVEN_API_KEY` still works), a video route for clips
+(`node scripts/setup.mjs`: fal via the genmedia CLI or `FAL_KEY`, `PIKA_API_KEY`, or the Higgsfield CLI). The Codex CLI,
+logged in, adds GPT-6.3 Astra to the head-to-head on the member's ChatGPT plan.
 
-## 1. Take the brief — one round of questions
-Settle the style and topic, then ask **once, in one message**, only what you can't decide:
-- facts you may claim (and their source), names/logos/products to show;
-- their own material: voice recording or preferred voice, music, images, brand kit (`references/brand.md`);
-- format (16:9 / 9:16 / both), rough length, language (Hebrew is fully supported);
-- whether they want a storyboard before production (default: you'll send a checkpoint anyway, see step 6).
-Skip what the request already answers. Then summarise the brief in a few lines and start.
+## 1. Brief and style
+Ask **once, in one message**, only what the request doesn't answer: facts you may claim (and their source), names and
+logos, their own material (voice, music, images, brand kit: `references/brand.md`), format (16:9 / 9:16 / both), length,
+language. Summarise the brief in a few lines.
 
-## 2. Pick the style
-**Style catalog first.** Members pick looks from a catalog of 50 motion styles (M-01…M-51; M-50 is folded into M-02) and 32 title styles (T-01…T-32). Resolve the request like this:
-- **Names an ID** ("M-12", "סגנון M-07") → open `references/styles/INDEX.md` to confirm, then read **only** that style's file `references/styles/<ID>-<slug>.md`. Follow its Look / Motion / Structure / Sound / Build recipe exactly; its template is the starting point (for M-41…M-51, its reference build in `assets/styles/builds/<ID>/`).
-- **Names a style in words** ("like the paper one", "art deco", "הלוח המחיק") → match it in INDEX.md (Hebrew and English names), say which ID you picked in one line, then as above.
-- **Adjustments** ("M-12 but in my brand colours, faster, 9:16") → apply them only through the spec's *Adjustable knobs*. A change outside the knobs changes the style: say so and suggest the closer catalog style.
-- **Several at once** ("M-34 with titles T-05", "M-01 + T-06") → the M-xx spec sets the picture, TITLES.md maps T-xx to the ai-video-titles skill (use it if installed; otherwise rebuild the look with motion.js slams/reveals).
-- **No style named** → suggest 2–3 IDs from INDEX.md "Pick by goal" with one line each, then proceed with the user's pick (or your best guess if they said "you choose").
-Never load all 50 specs; INDEX.md + the one or two files you need is enough. If `assets/styles/samples/<ID>.mp4` exists (✓ in INDEX), match its look.
-**Build on a member use case.** Before choosing beats, pick one use case from `references/styles/USE-CASES.md` (launch, event, webinar/podcast opener, lesson hook, milestone, feature reveal, local business, weekly reel, community call). The piece — and every catalog sample — ends on that use case's practical layer (date / offer / CTA / details), fully on screen and held ≥1.5 s. For 8–10 s pieces follow the spec's "8–10 s catalog cut"; deliver loops with `scripts/deliver.mjs`.
-
-Then match the goal to techniques. Read `references/techniques.md` (the full catalogue with starter prompts) when unsure.
+**Style:** the catalog has 50 motion styles (M-01…M-51; M-50 is folded into M-02) and 32 title styles (T-xx).
+- An ID ("M-12") → confirm in `references/styles/INDEX.md`, then read only that spec `references/styles/<ID>-<slug>.md`.
+- Words ("the paper one", "art deco") → match in INDEX.md (Hebrew and English names), say the ID in one line.
+- Adjustments only through the spec's *Adjustable knobs*; anything else is another style: say so, suggest the closer one.
+- "M-34 with titles T-05" → the M spec sets the picture; TITLES.md maps T-xx to the ai-video-titles skill.
+- Nothing named → suggest 2-3 IDs from INDEX.md "Pick by goal". A new style is fine: write a short spec in the same shape.
+- Machine-readable catalog: `assets/styles/styles.json` (all 50, with a ready prompt per style).
+Never load all 50 specs. Build on one member use case from `references/styles/USE-CASES.md`; every piece ends on its
+practical layer (date / offer / CTA) held ≥ 1.5 s.
 
 | Goal | Template | Read |
 |---|---|---|
@@ -59,68 +58,83 @@ Then match the goal to techniques. Read `references/techniques.md` (the full cat
 
 **9:16 shorts that worked (four Sparta benefit shorts, 8/10 each, ~$1.5–2, ~15 min):** 20–30 s · hook in 0–2 s (a question or a problem image) · 4–6 scenes · one benefit per short · one code-drawn "proof" scene (a terminal, chat window, price, badge — see the template's components) · two AI clips for hero moments, stills + camera for the rest · end card 3–4 s (brand line, price if any, URL on screen only).
 
-Always read `references/directing.md` (rules that separate a directed film from a generated one) and `references/contract.md` (how pages must be written to render).
+Always read `references/directing.md` (what separates a directed film from a generated one) and `references/contract.md`
+(how pages must be written to render). Plan anything over ~20 s in `TREATMENT.md` (`directing.md` §2); short pieces use
+the directed prompt (§2b). `SCRIPT.md` holds every claim with its source.
 
-## 3. Plan
-For anything over ~20 s write `TREATMENT.md` (logline, benchmark learn/don't-take, shot list with reasons, beat sheet, cue map, sound table) — `directing.md` §2. Short pieces can use the directed prompt (GOAL / OUTPUT / TIME / LOOK / MOTION / SHOTS / BAN / QA + a swappable BRAND block, `directing.md` §2b) with motion written as numbers (§3b), or the five-block director prompt (style / character / transitions / scenes with VO / sound & tech). Loops are built by construction (`contract.md`).
-Write `SCRIPT.md` with every claim's source. Then `timeline.json` becomes the **single source of truth** for size, scenes, lines, titles, camera, transitions, SFX events, silences and the music plan — the page, `mix.mjs` and `eleven.mjs` all read it, so nothing drifts. The schema is in the template's `TEMPLATE.md`.
+## 2. Storyboard stills ✋
+4-6 key frames in the style, plus the timing sheet (scene, seconds, beat, narration line, SFX):
+```
+  node scripts/gen/keyframes.mjs my-film/board/prompts.json --engine nano --out kf      # Nano Banana 3 (or --engine gpt: GPT Image 2.5)
+  node scripts/gen/board.mjs my-film/board/board.json                                   # one sheet: frames + timing (Hebrew-safe)
+```
+Prompts say where the empty space for type is, what must not be in the frame yet, and the exact words to show.
+Look at every still full size. Mark the **key scene** on the board. Send the board and **wait for a yes**.
+Stills cost about $0.04-0.14 each.
 
-## 4. Make the assets
-- **Voice first** (`audio.md` §1):
+## 3. Head-to-head (the key scene)
+You (the director, the everyday coder) build the skeleton first: start from the template
+(`node scripts/new-film.mjs <template> ./my-film --aspect 9:16`), then write `index.html` with `CONFIG`, the grid, shared
+helpers and one file per scene (`scenes/S2.js` → `SCENES.S2 = { draw(ctx, t, lt, K) }`). Write `task-S2.md`: the file to
+write, exact timings, copy, sizes, colours, the motion, what not to touch. Then:
+```
+  node scripts/duel.mjs my-film --check                                   # which coders are ready
+  node scripts/duel.mjs my-film --task my-film/task-S2.md --style M-17 --from 2.2 --to 6.6
+```
+Default pair from models.json: Claude Fable 5.2 (`claude -p`, the member's Claude plan) vs GPT-6.3 Astra (`codex exec`,
+the ChatGPT plan, no API cost). Without Codex: Fable alone, or you write it. A short piece (under ~8 s) can go whole.
+
+## 4. Judge ✋
+```
+  node scripts/judge.mjs my-film/duel --task my-film/task-S2.md          # Gemini Helium, blind A/B scores -> verdict.md
+```
+Then pull a frame strip at each beat from both renders and look yourself, and run the **edit-director** skill in critique
+mode on both (numbered fixes per beat, graded against the task). Show the user `duel/side-by-side.mp4`, `duel/sheets.jpg`,
+the verdict and your critique, with time and cost per model. They pick A, B or a merge. Vision QA is a lead, not proof.
+
+## 5. Build the rest
+Copy the winning scene into the film. Send the winner one task for the other scenes plus the critique's fixes, with the
+same command line duel.mjs used (`references/head-to-head.md` §7). Review every file it writes; fix small things yourself.
+Preview: `node scripts/render.mjs my-film/index.html --serve`, then `?t=12.5` or `?play` (pages fetch files, so not `file://`).
+Craft checklist: subject ≥ ⅓ of frame at key moments · no transition used more than twice in a row · titles ≥ 34 px and
+held long enough · text never over faces, hands or the product · pills via `SM.badge` · one signature shot · no bare stills.
+
+**Clips only where code can't draw** (a real-looking subject, a performance, footage-like motion), through the shared
+runner `scripts/video.mjs` (Seedance 2.6, Kling 4.5 or Happy Wan; the cheapest of fal, Pika and Higgsfield):
+```
+  node scripts/gen/clip.mjs kf/S03.png --prompt "..." --out clips/S03.mp4 --model kling --res 480p      # prints the price, spends nothing
+  node scripts/gen/clip.mjs kf/S03.png --prompt "..." --out clips/S03.mp4 --model kling --res 480p --yes
+```
+Tell the user the total for the batch first. Draft at 480p when the motion is uncertain. Routes: `references/routes.md`;
+prompting: `references/generative.md`.
+
+## 6. Finish
+- **Narration** (`references/audio.md`): Eleven v4 when there is an ElevenLabs key, otherwise Gemini TTS (free tier).
   ```
-  node scripts/voice/tts.mjs my-film/lines.json --voice Charon --fit 22 --timeline my-film/timeline.json
-  node scripts/voice/check.mjs my-film/lines.json --write-words my-film/timeline.json
+  node scripts/voice/tts.mjs my-film/lines.json --lang he --fit 12 --timeline my-film/timeline.json   # --engine gemini --voice Charon without Eleven
+  node scripts/voice/check.mjs my-film/lines.json                                                     # transcribe every line back
   ```
-  One WAV per line, trimmed and measured; `--fit` brings a long read down to length (brisker takes, then ≤1.1× speed). Time the whole film from the real durations — TTS always runs long (+40% in one short).
-- **Art** (`generative.md`): character model sheets → one keyframe per scene with space for type → palette lock → look at every image.
+  Time the film from the real durations (TTS runs long). Brand names and ambiguous Hebrew go in `references/pronounce.json`.
+- **Sound effects and music** from the same `timeline.json`: `audio/eleven.mjs sfx-set` / `eleven.mjs music` (ElevenLabs),
+  or `audio/sfx.mjs` + `audio/music.mjs` (synthesised, free).
+- **Frame-sheet QA before the full render**, and look at every sheet yourself:
   ```
-  node scripts/gen/keyframes.mjs my-film/prompts.json --out kf/raw --lock kf
-  node scripts/palette-lock.mjs --lut my-film/clips/manga.cube
-  node scripts/gen/clip.mjs my-film/kf/S03.png --prompt "..." --out my-film/clips/S03.mp4 --use 4 --lut my-film/clips/manga.cube
+  node scripts/render.mjs my-film/index.html --every 1            # contact sheet (portrait sheets tile 8 across)
+  node scripts/render.mjs my-film/index.html --stills 8.0,8.2,8.4 # key-action strip → out/sheet-stills.jpg (never overwrites the contact sheet)
+  node scripts/render.mjs my-film/index.html --fps 60 --beats 60,120 # beat strips: 5 frames around each beat → out/sheet-beats.jpg
+  node scripts/render.mjs my-film/index.html --from 20 --to 45    # riskiest section
   ```
-  Clips only for hero moments (2 per short, 4–8 per film). `clip.mjs` prints the price on every route and stops; tell the user the total for the batch, then rerun each with `--yes`. Draft at 480p (`--res 480p`) when the motion is uncertain.
-- **Music and SFX** can wait until the picture is locked: `node scripts/audio/eleven.mjs music my-film/timeline.json` composes to `timeline.music.sections` (short sections are merged; +2 s tail) and `eleven.mjs sfx-set` makes real SFX; without a key the synth covers everything.
-
-## 5. Build
-```
-node "<skill dir>/scripts/new-film.mjs" manga-ink ./my-film --aspect 9:16      # or 16:9 (default)
-```
-Read the template's `TEMPLATE.md`, then edit `timeline.json` and drop in keyframes/clips (the templates render with procedural placeholders until you do). Frame size lives in `timeline.json` (`w`/`h`); layout presets and phone safe zones follow it, and the renderer reads it from the page. Recompose for vertical, don't crop. Keep every property a function of `t` (contract.md). Preview live with `node scripts/render.mjs my-film/index.html --serve` then open `?t=12.5` or `?play` — pages fetch JSON, so `file://` won't work.
-Craft checklist while building: subject ≥ ⅓ of frame at key moments · four+ camera moves · no transition used more than twice in a row · titles ≥ 34 px and held long enough (`directing.md` §3) · text never over faces, hands or the product · text the camera leaves exits the frame fully or fades, never parked half-cut · pills and buttons via `SM.badge` (generous padding) · one signature shot · no scene left as a bare still (particles, parallax, a camera move, or a clip).
-
-## 6. Checkpoint — before any long render
-```
-node scripts/render.mjs my-film/index.html --every 1            # contact sheet (portrait sheets tile 8 across)
-node scripts/render.mjs my-film/index.html --stills 8.0,8.2,8.4 # key-action strip → out/sheet-stills.jpg (never overwrites the contact sheet)
-node scripts/render.mjs my-film/index.html --fps 60 --beats 60,120 # beat strips: 5 frames around each beat → out/sheet-beats.jpg
-node scripts/render.mjs my-film/index.html --from 20 --to 45    # riskiest section
-```
-Mix audio for that section and mux it. **Look at every sheet yourself** (frame-by-frame checks caught bugs in every lab test; AI vision QA got about half its claims wrong — use it only as a lead). Send the user the sheet, the sample and an honest critique with the one thing you're least sure about, and **wait for their notes**. Direction changes cost minutes here and hours after a full render. (A ≤30 s short can go straight to a full draft render — it takes about a minute — and the draft is the checkpoint.)
-
-## 7. Full render, mix, master, verify
-```
-node scripts/render.mjs my-film/index.html
-node scripts/audio/mix.mjs my-film/timeline.json                 # -> audio/mix.wav; heed any "loud SFX on speech" warning
-node scripts/mux.mjs my-film/out/video.mp4 my-film/audio/mix.wav my-film/<name>.mp4 --fps 30 --grain 2   # add --mastered if the WAV is already mastered (never loudnorm twice)
-node scripts/voice/check.mjs --mix my-film/<name>.mp4 --script my-film/lines.json
-node scripts/deliver.mjs my-film/<name>.mp4 --check              # black runs + single black/collapsed frames + first-frame luma
-node scripts/voice/subs.mjs my-film/timeline.json my-film/lines.json my-film/<name>.mp4 my-film/<name>-subs.mp4 --srt my-film/<name>.srt   # burned Hebrew subtitles (RTL-safe)
-```
-Delivery gate: loudness ≈ −14 LUFS (mux prints it) · the **final-mix** check passes, including numbers and the last line (an SFX once turned the price 129 into 189 only in the mix) · no black longer than 0.1 s and no single black frame unless designed · watch it once with sound. Don't claim the audio balance is right if nobody has listened: say so.
-
-## 8. Deliver
-`<name>.mp4` (plus a ≤30 MB web copy if sending it through chat: `ffmpeg -i in.mp4 -c:v libx264 -crf 25 -preset slow -c:a aac -b:a 160k out-web.mp4`), `poster.jpg`, `<name>.srt` if narrated, `TREATMENT.md`, `SCRIPT.md`, and the source folder with a one-line build note. Report cost (images, clips, TTS, ElevenLabs credits) and render time. For X, export the GIF with `formats.md` §9 (24 fps, the 40/50 ms delay trick, ≤ 350 frames, ≤ 1080 px high, ≤ 15 MB). If the user shares on social, offer the other format (a recomposed 9:16 or 16:9, `references/formats.md`).
-
-## Codex route (optional)
-If `codex --version` works and `codex login status` says logged in, offer GPT-6.3 Astra as a second coder for a scene's
-page code (HTML, canvas, three.js, GSAP): write the task with the style spec, the film contract and exact timings, then
-`codex exec -m gpt-6.3-astra -s workspace-write -C my-film -o codex_last.txt - < task.txt` (one scene per call; a
-ChatGPT login that refuses the model takes `-m gpt-6-astra`). Claude stays the director: read the code, render stills
-(`render.mjs --stills`) and look at them, run the checkpoint in step 6, then accept, fix or send it back. Without Codex,
-Claude writes the code. Details: `references/codex-route.md`.
-
-## Evidence
-`references/lab/` holds the record of every lab test (brief, pipeline, code patterns, prompts, what failed, lessons) — read the matching one before repeating a technique; `lab/README.md` has the top lessons ranked. The code those records quote now lives in the scripts and templates above.
+- **Render, mix, master, verify:**
+  ```
+  node scripts/render.mjs my-film/index.html
+  node scripts/audio/mix.mjs my-film/timeline.json                 # -> audio/mix.wav; heed any "loud SFX on speech" warning
+  node scripts/mux.mjs my-film/out/video.mp4 my-film/audio/mix.wav my-film/<name>.mp4 --fps 30 --grain 2   # add --mastered if the WAV is already mastered (never loudnorm twice)
+  node scripts/voice/check.mjs --mix my-film/<name>.mp4 --script my-film/lines.json
+  node scripts/deliver.mjs my-film/<name>.mp4 --check              # black runs + single black/collapsed frames + first-frame luma
+  node scripts/voice/subs.mjs my-film/timeline.json my-film/lines.json my-film/<name>.mp4 my-film/<name>-subs.mp4 --srt my-film/<name>.srt   # burned Hebrew subtitles (RTL-safe)
+  ```
+  Delivery gate: loudness ≈ −14 LUFS (mux prints it) · the **final-mix** check passes, including numbers and the last line (an SFX once turned the price 129 into 189 only in the mix) · no black longer than 0.1 s and no single black frame unless designed · watch it once with sound. Don't claim the audio balance is right if nobody has listened: say so.
+- **Deliver:** `<name>.mp4` (plus a ≤30 MB web copy if sending it through chat: `ffmpeg -i in.mp4 -c:v libx264 -crf 25 -preset slow -c:a aac -b:a 160k out-web.mp4`), `poster.jpg`, `<name>.srt` if narrated, `TREATMENT.md`, `SCRIPT.md`, and the source folder with a one-line build note. Report cost (images, clips, TTS, ElevenLabs credits) and render time. For X, export the GIF with `formats.md` §9 (24 fps, the 40/50 ms delay trick, ≤ 350 frames, ≤ 1080 px high, ≤ 15 MB). If the user shares on social, offer the other format (a recomposed 9:16 or 16:9, `references/formats.md`).
 
 ## Two formats: 16:9, 9:16 or both
 **Every catalog style can be delivered in both formats.** Each has a native one (INDEX.md); the other is recomposed, never cropped. Read `references/formats.md` whenever a piece is not in its style's native format, or is wanted in both.
@@ -141,29 +155,14 @@ Learned on "The Five Types" (Sparta, 2026-09-30): the app's UI covers the edges 
 - Lay the frame out for **right-to-left reading**: blocks anchored right, hierarchy from the top right, steps / lists / counters / callouts / reveals / typing running right→left, the CTA where the eye ends, no Latin-first lines, no leading dots.
 - Per-style guidance, pairings, digit/₪ legibility, the RTL checklist and RTL motion code: `references/hebrew-type.md`. Each style spec names its pairing.
 
-## Gotchas we hit
-The round-3 lab gotchas (reflection angles on flat faces, `frustumCulled` on InstancedMesh, Hebrew bidi in canvas, puppeteer screenshots over 16,384 px, motion blur on discrete states, eye cubes mirroring the env, the spread-operator name clash, sound and mastering) are in `references/gotchas.md`; read it before any 3D, motion-blurred or code-scored piece.
-- `window.READY` must be exactly `true` (not a Promise) and `window.DUR` a positive number — `SM.film()` handles both.
-- Fonts load from Google Fonts at render time, so rendering needs network. `FONT NOT LOADED` in the log is an error, not a warning: Hebrew silently falls back otherwise. Anton and most Latin display faces have no ₪ or Hebrew — set prices, times and the ₪ in Heebo, Rubik or Secular One (lining digits, a clear ₪).
-- Clips used inside pages must be all-intra (`-g 1`) or seeking stutters; `clip.mjs` does it. Clips often dissolve in their last 1–1.5 s: trim with `--use` / the scene's `clipUse`.
-- Pause cutting: silencedetect alone under-cuts AI or room-tone audio; give `cut.mjs` word timings (`--words`) so it cuts word gaps.
-- Palette-lock every generated keyframe (models drift; one ground came out (142,34,36) vs #B31317). Keyframe prompts: "single panel, no panel borders", say where the empty space is, say what must NOT be in the scene yet, and lock brand marks ("the chevron points UP like ^").
-- Grain at mux time only.
-- Titles must not start with dots or other neutral characters: the page picks text direction from the first character, so "...רגע" renders left-to-right with the words flipped. Write "רגע..." instead.
-- Burned subtitles with plain libass flip Hebrew punctuation and move Latin words; always use `voice/subs.mjs` (auto base direction + RLM marks, real pixel sizes, 9:16: 76 px, ≤2 lines, inside the Instagram safe zone x 60..960 / y 250..1500).
-- Brand names and ambiguous Hebrew: add them to `references/pronounce.json` (or a `pronounce.json` next to lines.json); the lexicon changes only what the voice reads, never the subtitles.
-- The renderer picks GPU flags per platform (Windows d3d11 — `--use-angle=gl` gave white frames) and falls back to CPU with a warning; it throws away one warm-up frame per worker so first frames aren't stale.
-- Never declare a global function named `render` in a page: `SM.film` owns `window.render` (it now guards the recursion and warns, but name yours `draw`).
-- Font check: pass `{ font: "400 96px 'Suez One'", he: true }` for faces that must carry Hebrew; a Latin-only face (Anton, Inter, VT323, Rubik Mono One) logs "no Hebrew glyphs" — never set Hebrew in it. In terminal/mono looks, give Hebrew its own right-aligned row in Heebo instead of a monospace face.
-- Importing a skill script (e.g. `audio/sfx.mjs`, `audio/music.mjs`) from your own project on Windows needs a file URL: `import(pathToFileURL("C:/.../sfx.mjs").href)` — a bare `C:/…` path throws ERR_UNSUPPORTED_ESM_URL_SCHEME.
-- Canvas `destination-out` cuts punch through to whatever is under the canvas (the previous scene): paint cut-out shapes into their own offscreen canvas, then composite.
-- 3D (`three` template): update every object before `composer.render()`; shader/emissive colours are linear (subtle glow ≈ 0.005–0.01); keep rim lights on so nothing is a silhouette.
-- When writing files from a shell, apostrophes inside heredocs can break quoting; prefer your file-writing tool. (Git Bash heredocs holding Hebrew + JS template literals failed with `unexpected EOF`.)
-- Hand-drawn looks (marker, crayon): get the look from Secular One (or Rubik for notes) with a same-colour outline stroke, not from a handwriting face — Hebrew handwriting faces are cursive or illegible as labels.
-- AI clips for photoreal styles (M-34/35/36/40): no manga style lock in the prompt; cover-crop the result to the film size (Kling can return 3:2). One 5 s clip can fill 8–10 s with `SM.remap` + `SM.drawVideoBlended` (references/generative.md §3b).
-- `mux.mjs` stops with a clear message when the mix is silent or NaN (usually an unclamped index or an event after the end) instead of an ffmpeg "Result too large".
+## Gotchas
+Read `references/gotchas.md` before any 3D, motion-blurred or code-scored piece, and when something renders wrong:
+`window.READY` must be `true` and `window.DUR` positive (`SM.film()` handles both); fonts load from Google Fonts at render
+time (`FONT NOT LOADED` is an error); clips inside pages must be all-intra; titles must not start with a dot or other
+neutral character; never name a page function `render`; burned Hebrew subtitles only through `voice/subs.mjs`.
 
-## Windows notes
-Use forward slashes or quoted paths; Python venvs live in `.venv/Scripts/python`; set `PYTHONIOENCODING=utf-8` for scripts that print Hebrew or arrows; ffmpeg can't glob on Windows (the scripts use concat lists). `#` or `%` in a folder name breaks ffmpeg — use lowercase-hyphen names.
+## Evidence
+`references/lab/` holds the record of every lab test (brief, pipeline, code, prompts, what failed, lessons); `lab/README.md`
+ranks the top lessons. Model names there are the ones used at the time.
 
 Credits: the directed-prompt grammar, motion numbers, studio 3D finish, loops by construction, X export and frame-timed sound follow @flxrnc's "Opus 5.5 Motion Lab" (x.com/flxrnc), re-proven in our round-3 lab. Fast capture and two-pass loudnorm adapted from lemo-opuscar (MIT, github.com/lemomo-ai/lemo-opuscar); directing rules adapted from its DIRECTOR.md (CC BY 4.0).

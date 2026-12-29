@@ -2052,5 +2052,522 @@
   "spec": "references/styles/M-40-glass-product.md",
   "sample": "assets/styles/samples/M-40.jpg",
   "prompt": "תשתמש בסקיל motion-studio בסגנון M-40 (Glass Product Render) מהקטלוג, עם התבנית three.\nפורמט: [16:9 או 9:16], [20–30] שניות, 30fps.\nלוק: infinite black studio, white strip-light reflections, one accent glow. clear/frosted glass outlined by long strip lights behind and beside it, metal edges catching light, slow light sweeps. פונטים: Latin Inter 200/600, עברית Suez One (product name) + Heebo 200 (details).\nתנועה: slow, luxurious; one sharp highlight sweep. מצלמה: slow orbit, macro close-ups, exploded view. מעברים: a light sweep crosses the frame into the next shot.\nמבנה: 1) 0–3 s: darkness, a light strip reveals an edge 2) orbit and details 3) exploded view of the parts 4) the hero angle + name\nהנושא: [הנושא שלכם] — שימוש: [product / course / service launch / product or feature reveal / local business promo]. טענות רק מתוך [קובץ/קישור המקור].\nטיפוגרפיה עברית: כותרות רק ב-Suez One / Karantina / Secular One, טקסט משני ב-Rubik / Heebo / Alef, בלי Assistant (Suez One (product name) + Heebo 200 (details)); מספרים, מחירים ושעות כרצף LTR נפרד (129 ₪); הקומפוזיציה בנויה לקריאה מימין לשמאל — בלוקים מעוגנים לימין, רצפים וחשיפות מימין לשמאל, הקריאה לפעולה בסוף מסלול העין.\nסיום: שכבה מעשית (תאריך / הצעה / קריאה לפעולה: [הפרטים שלכם]) שנשארת על המסך לפחות 1.5 שניות.\nסאונד: קריינות — none; מוזיקה — minimal, deep; אפקטים — soft whooshes, a glass chime; מאסטר ל-‎-14 LUFS.\nכללים: דמויות מקוריות בלבד, כתוביות עברית RTL, דף פריימים וסמפל לאישור לפני רינדור מלא, ובדיקת תמלול של המיקס הסופי."
+ },
+ {
+  "id": "M-41",
+  "slug": "cube-build",
+  "nameHe": "בניית קוביות",
+  "nameEn": "Cube Build",
+  "category": "mat",
+  "categoryHe": "חומרים ותלת-ממד בקוד",
+  "categoryEn": "Materials & 3D in code",
+  "use": "a launch or release sting (a product name, version or course title slams in as cubes), a looping brand ident, a logo reveal, an X / LinkedIn post that loops",
+  "uses": [
+   "launch",
+   "feature",
+   "milestone"
+  ],
+  "useCases": [
+   "product / course / service launch",
+   "product or feature reveal",
+   "milestone or growth update"
+  ],
+  "cut": "0–3.75 s build (rows on a 20-per-beat grid) · 3.75–6.25 s blink and act · 6.25–7.5 s shake, burst, re-stack · 7.5–8.75 s the word (the practical layer: name, version, date; held 1.25 s minimum) · 8.75–10 s break into the rain",
+  "fonts": [
+   "none on screen: the word is built from cubes (5x7 pixel font)"
+  ],
+  "hasSample": true,
+  "sampleStatus": "lab",
+  "mode": [
+   "code"
+  ],
+  "difficulty": 2,
+  "template": "three",
+  "native": "16:9",
+  "formats": [
+   "16:9",
+   "9:16"
+  ],
+  "cost": "$0",
+  "time": "40–60 min",
+  "knobs": [
+   "the",
+   "the",
+   "palette",
+   "pace",
+   "aspect"
+  ],
+  "palette": [
+   "a warm paper or ivory cyc (F5F0E8) and one hero colour for the cubes (the brand colour; the sample uses D97757). Small details (eyes, a full stop) in ink 0F0F0F"
+  ],
+  "spec": "references/styles/M-41-cube-build.md",
+  "sample": "assets/styles/samples/M-41.jpg",
+  "prompt": "תשתמש בסקיל motion-studio בסגנון M-41 (Cube Build) מהקטלוג, עם התבנית three.\nפורמט: [16:9 או 9:16], [10–20] שניות, 30fps.\nלוק: a warm paper or ivory cyc (F5F0E8) and one hero colour for the cubes (the brand colour; the sample uses D97757). Small details (eyes, a full stop) in ink 0F0F0F. Nothing else. פונטים: none on screen: the word is built from cubes (5x7 pixel font).\nתנועה: pure gravity for falls (g about 110 units/s², 1 unit = 1 cube); a small damped rebound per landing cube (0.12 units, zeta 0.35 at 7 Hz) with a squash to 0.82; body moves on springs (zeta 0.4–0.45 at 3. מצלמה: locked, one slow push per section; it only moves to reframe from the character to the word and back. מעברים: the burst-and-re-stack (character to word) and the break-and-rain (word to character). There are no cuts and no fades.\nמבנה: 1) Beats 1–4: rows of 20 cubes rain down and stack the character bottom up, back to front 2) Beat 4: a blink (after the last landing) 3) Beat 5: one small act (a hop, a wave) 4) Beat 6: a shake, then every cube bursts 5) Beat 7: the cubes slam into the headline word 6) Beat 8: the word breaks: a wave yanks the cubes up out of frame, and they come back as the falling rows of frame 0\nהנושא: [הנושא שלכם] — שימוש: [product / course / service launch / product or feature reveal / milestone or growth update]. טענות רק מתוך [קובץ/קישור המקור].\nטיפוגרפיה עברית: כותרות רק ב-Suez One / Karantina / Secular One, טקסט משני ב-Rubik / Heebo / Alef, בלי Assistant; מספרים, מחירים ושעות כרצף LTR נפרד (129 ₪); הקומפוזיציה בנויה לקריאה מימין לשמאל.\nסיום: שכבה מעשית (תאריך / הצעה / קריאה לפעולה: [הפרטים שלכם]) שנשארת על המסך לפחות 1.5 שניות.\nסאונד: קריינות — none; מוזיקה — a felt kick on every beat and a low pad (two notes, low-passed at 900 Hz) that ducks on the slam; אפקטים — a plastic tick per landing row (pitch up a semitone every 4 rows, beat rows accented), darker clacks for the eyes, a bli; מאסטר ל-‎-14 LUFS.\nכללים: דמויות מקוריות בלבד, כתוביות עברית RTL, דף פריימים וסמפל לאישור לפני רינדור מלא, ובדיקת תמלול של המיקס הסופי."
+ },
+ {
+  "id": "M-42",
+  "slug": "projection-booth",
+  "nameHe": "תא ההקרנה",
+  "nameEn": "Projection Booth",
+  "category": "mat",
+  "categoryHe": "חומרים ותלת-ממד בקוד",
+  "categoryEn": "Materials & 3D in code",
+  "use": "course or lesson launch (\"the character steps out of the lesson\"), feature reveal on your own product screens, webinar opener, milestone",
+  "uses": [
+   "lesson",
+   "launch",
+   "webinar"
+  ],
+  "useCases": [
+   "lesson or explainer hook",
+   "product / course / service launch",
+   "webinar or podcast opener"
+  ],
+  "cut": "0–1.6 s lesson frame 3 already on screen (from the seats) · 1.6 s freeze · 1.9–2.9 s push-out · 3.0–4.4 s burst and re-stack · 4.4–5.8 s look at the lens + turn · 5.9 s title cut, held to 8.5 s · closer optional",
+  "fonts": [
+   "Secular One (Hebrew on the screen)",
+   "Heebo 700 (closer)"
+  ],
+  "hasSample": true,
+  "sampleStatus": "lab",
+  "mode": [
+   "code"
+  ],
+  "difficulty": 3,
+  "template": "three",
+  "native": "16:9",
+  "formats": [
+   "16:9",
+   "9:16"
+  ],
+  "cost": "$0",
+  "time": "40–60 min",
+  "knobs": [
+   "lesson",
+   "character",
+   "pace",
+   "aspect",
+   "room"
+  ],
+  "palette": [
+   "a dark, clean booth (walls 151110, floor 2A1A12, teal velvet 1F4F55, brass B48A4C, tungsten FFB070 practicals); the character in its brand hex (D97757 for Claud"
+  ],
+  "spec": "references/styles/M-42-projection-booth.md",
+  "sample": "assets/styles/samples/M-42.jpg",
+  "prompt": "תשתמש בסקיל motion-studio בסגנון M-42 (Projection Booth) מהקטלוג, עם התבנית three.\nפורמט: [16:9 או 9:16], [10–20] שניות, 30fps.\nלוק: a dark, clean booth (walls 151110, floor 2A1A12, teal velvet 1F4F55, brass B48A4C, tungsten FFB070 practicals); the character in its brand hex (D97757 for Claude), eyes 0F0F0F; the title card paper F5F0E8 / ink 17120F wi. פונטים: Secular One (Hebrew on the screen) · Heebo 700 (closer).\nתנועה: cubes move as individuals. Push-out one row every 70 ms with outBack over 0.24 s; burst within 0.10 s; per-cube cubic Bezier arcs with 1–2 full tumbles (identity at both ends); re-stack bottom row fir. מצלמה: hard cuts between 5–6 directed shots; one tracking shot that follows the swarm's centroid (the centroid turns into the character as it lands, so the shot settle. מעברים: the projected picture freezes dead (clatter, reels and flicker all stop on one frame); the screen hard-cuts to the title as the projector restarts.\nמבנה: 1) 0–3.1 s booth: projector side-on with both reels whole, pan along the beam to lesson frame 1 2) 3.1–5.6 s lesson frame 2 from the seats 3) 5.6–8.5 s lesson frame 3 4) 8.5–10.35 s burst and flight 5) 10.35–12.75 s the character looks at the lens, nods, blinks, turns to the screen 6) 12.75–16.0 s over the shoulder 7) 16.0–19.6 s the Sparta closer\nהנושא: [הנושא שלכם] — שימוש: [lesson or explainer hook / product / course / service launch / webinar or podcast opener]. טענות רק מתוך [קובץ/קישור המקור].\nטיפוגרפיה עברית: כותרות רק ב-Suez One / Karantina / Secular One, טקסט משני ב-Rubik / Heebo / Alef, בלי Assistant; מספרים, מחירים ושעות כרצף LTR נפרד (129 ₪); הקומפוזיציה בנויה לקריאה מימין לשמאל.\nסיום: שכבה מעשית (תאריך / הצעה / קריאה לפעולה: [הפרטים שלכם]) שנשארת על המסך לפחות 1.5 שניות.\nסאונד: קריינות — none; מוזיקה — a quiet saw pad under the lesson frames, cut dead on the freeze; one major chord on the title; אפקטים — projector hum + claw clatter read from the film position (stops with the freeze, restarts with the title), rising pentat; מאסטר ל-‎-14 LUFS.\nכללים: דמויות מקוריות בלבד, כתוביות עברית RTL, דף פריימים וסמפל לאישור לפני רינדור מלא, ובדיקת תמלול של המיקס הסופי."
+ },
+ {
+  "id": "M-43",
+  "slug": "liquid-chrome-title",
+  "nameHe": "כותרת כרום נוזלי",
+  "nameEn": "Liquid Chrome Title",
+  "category": "type",
+  "categoryHe": "מושן גרפיקס וטיפוגרפיה",
+  "categoryEn": "Motion graphics & type",
+  "use": "a \"new drop\" sting: a new skill, prompt pack, course module or release name, as a 6 s seamless loop for X, Instagram and the club feed",
+  "uses": [
+   "launch",
+   "feature",
+   "webinar"
+  ],
+  "useCases": [
+   "product / course / service launch",
+   "product or feature reveal",
+   "webinar or podcast opener"
+  ],
+  "cut": "Play the 6 s loop 1.5 times: 0–6 s one full loop, 6–9 s the fall, impact and fill again, ending on the held name with its label (≥1.5 s)",
+  "fonts": [
+   "helvetiker_bold (3D name)",
+   "Space Mono 400 (label)"
+  ],
+  "hasSample": true,
+  "sampleStatus": "lab",
+  "mode": [
+   "code"
+  ],
+  "difficulty": 3,
+  "template": "three",
+  "native": "1:1",
+  "formats": [
+   "1:1",
+   "9:16"
+  ],
+  "cost": "$0",
+  "time": "30–60 min",
+  "knobs": [
+   "name",
+   "accent",
+   "pace",
+   "aspect",
+   "cyc"
+  ],
+  "palette": [
+   "warm off-white cyc and floor (F5F3EE), liquid chrome (F0 0.92), ink #111111 for the label, one signal colour in the reflections and the dot (#E63B2E, or the bra"
+  ],
+  "spec": "references/styles/M-43-liquid-chrome-title.md",
+  "sample": "assets/styles/samples/M-43.jpg",
+  "prompt": "תשתמש בסקיל motion-studio בסגנון M-43 (Liquid Chrome Title) מהקטלוג, עם התבנית three.\nפורמט: [1:1 או 9:16], [10–20] שניות, 30fps.\nלוק: warm off-white cyc and floor (F5F3EE), liquid chrome (F0 0.92), ink #111111 for the label, one signal colour in the reflections and the dot (#E63B2E, or the brand's accent). פונטים: helvetiker_bold (3D name) · Space Mono 400 (label).\nתנועה: gravity-like hang and fall (y = apex - A (t / T)^2.6, zero speed at the apex), a squash on impact, ease-out spreads, a liquid level that rises through the glyphs with a rippled meniscus, an ease-in dr. מצלמה: locked. A pedestal follows the drop down to the word and back up; nothing moves while the name and label can be read. 30-degree lens. מעברים: drop → puddle → word (fill wave from the impact point); word → puddle → column → drop (drain ends first, recoil, leap). The loop seam is the drop's apex.\nמבנה: 1) 0–0.85 s: one chrome drop hangs at its apex above the floor, then falls (frame 0 is a finished composition: drop plus its soft shadow) 2) 0.85 s: impact, squash, the puddle spreads to the word's width 3) 1.05–2.0 s: the name fills from the impact point outward 4) 2.05–4.45 s: hold 5) 4.45–5.4 s: label removed, letters drain (ends first), puddle recoils into a column 6) 5.4–6.0 s: the column leaps and rounds back into the drop at the apex\nהנושא: [הנושא שלכם] — שימוש: [product / course / service launch / product or feature reveal / webinar or podcast opener]. טענות רק מתוך [קובץ/קישור המקור].\nטיפוגרפיה עברית: כותרות רק ב-Suez One / Karantina / Secular One, טקסט משני ב-Rubik / Heebo / Alef, בלי Assistant; מספרים, מחירים ושעות כרצף LTR נפרד (129 ₪); הקומפוזיציה בנויה לקריאה מימין לשמאל.\nסיום: שכבה מעשית (תאריך / הצעה / קריאה לפעולה: [הפרטים שלכם]) שנשארת על המסך לפחות 1.5 שניות.\nסאונד: קריינות — none; מוזיקה — none (the seam must be silent; no bed); אפקטים — fall air into a drop impact (thump 95→55 Hz, splat, a rising 700→1400 Hz plink), a liquid swell (noise low-pass sweeping; מאסטר ל-‎-14 LUFS.\nכללים: דמויות מקוריות בלבד, כתוביות עברית RTL, דף פריימים וסמפל לאישור לפני רינדור מלא, ובדיקת תמלול של המיקס הסופי."
+ },
+ {
+  "id": "M-44",
+  "slug": "neural-constellation",
+  "nameHe": "קונסטלציה עצבית",
+  "nameEn": "Neural Constellation Doc",
+  "category": "data",
+  "categoryHe": "מידע ונתונים",
+  "categoryEn": "Info & data",
+  "use": "a weekly or monthly news roundup (\"five stories, one story\"), a research digest, a \"how these ideas connect\" explainer, a community or course recap",
+  "uses": [
+   "weekly",
+   "lesson",
+   "community"
+  ],
+  "useCases": [
+   "weekly recurring reel",
+   "lesson or explainer hook",
+   "community call / join us"
+  ],
+  "cut": "0–0.6 s intro block · 0.6–5.4 s three stories × 1.6 s (headline only, no one-liner) · 5.4–6.6 s links + pull · 6.6–8.0 s the story title · 8.0–10.0 s end card (held ≥1.5 s)",
+  "fonts": [
+   "Secular One + Heebo 400/500",
+   "JetBrains Mono 400 (terms, numbers)"
+  ],
+  "hasSample": true,
+  "sampleStatus": "lab",
+  "mode": [
+   "code"
+  ],
+  "difficulty": 2,
+  "template": "blank",
+  "native": "16:9",
+  "formats": [
+   "16:9",
+   "9:16"
+  ],
+  "cost": "$0",
+  "time": "30–45 min",
+  "knobs": [
+   "palette",
+   "pace",
+   "aspect",
+   "count",
+   "the"
+  ],
+  "palette": [
+   "near-black ground 0B0A0D with a warm radial lift 2A1C12 (22%) and a 12% vignette; gold E9A94F threads with FFE2B0 heads and an F2B65C halo; paper F5F0E8, dim 8E"
+  ],
+  "spec": "references/styles/M-44-neural-constellation.md",
+  "sample": "assets/styles/samples/M-44.jpg",
+  "prompt": "תשתמש בסקיל motion-studio בסגנון M-44 (Neural Constellation Doc) מהקטלוג, עם התבנית blank.\nפורמט: [16:9 או 9:16], [10–20] שניות, 30fps.\nלוק: near-black ground 0B0A0D with a warm radial lift 2A1C12 (22%) and a 12% vignette; gold E9A94F threads with FFE2B0 heads and an F2B65C halo; paper F5F0E8, dim 8E8578; chips 17130F with a 4A3B2E stroke. One warm hot core F. פונטים: Secular One + Heebo 400/500 · JetBrains Mono 400 (terms, numbers).\nתנועה: enter ease-out-expo (0.16,1,0.3,1), moves ease-in-out-quart (0.76,0,0.24,1), exits ease-in-expo; node pops and the cluster landing on a spring (damping 0.5–0.6, 2.4–3 Hz). Caption tokens: 0.05 s apart. מצלמה: 2D, never parked: the focus eases 6% toward each newly lit node, scale creeps 1.0 → 1.04, back to 1.0 for the links; the word field parallaxes with it (0.25 / 0. מעברים: a node ignites (spring pop + a 16 → 120 px ring pulse + its 3 nearest background nodes flash); a sequence thread draws from the previous story to this one; the .\nמבנה: 1) 0–0.9 s: frame 0 is finished: word field, dim graph, five dormant rings, an intro block (kicker + title + week) that blurs out 2) 1.0–17.5 s: five stories, 3.3 s each: node ignites → chip (number + tag) → headline → one-liner, bottom-right 3) 17.4–19.6 s: the links draw, sequence threads fade, the related nodes are pulled into a cluster 4) 19.6–23.4 s: the hot core grows 5) 23.5–26.0 s: all five nodes fold into a pentagon emblem\nהנושא: [הנושא שלכם] — שימוש: [weekly recurring reel / lesson or explainer hook / community call / join us]. טענות רק מתוך [קובץ/קישור המקור].\nטיפוגרפיה עברית: כותרות רק ב-Suez One / Karantina / Secular One, טקסט משני ב-Rubik / Heebo / Alef, בלי Assistant; מספרים, מחירים ושעות כרצף LTR נפרד (129 ₪); הקומפוזיציה בנויה לקריאה מימין לשמאל.\nסיום: שכבה מעשית (תאריך / הצעה / קריאה לפעולה: [הפרטים שלכם]) שנשארת על המסך לפחות 1.5 שניות.\nסאונד: קריינות — none (or a calm Hebrew read of the story title only); מוזיקה — a soft synthesized pad, 120 BPM half-time, D major (Dmaj9 → Bm9 → Gmaj7#11 → Asus2 → Dmaj9); sub and 8th-note plucks fro; אפקטים — a warm bell per ignite (pentatonic, rising), a tick per chip, a pitched tick per link, a swell + soft thump on the clust; מאסטר ל-‎-14 LUFS.\nכללים: דמויות מקוריות בלבד, כתוביות עברית RTL, דף פריימים וסמפל לאישור לפני רינדור מלא, ובדיקת תמלול של המיקס הסופי."
+ },
+ {
+  "id": "M-45",
+  "slug": "light-ui-launch",
+  "nameHe": "סרט השקה של ממשק בהיר",
+  "nameEn": "Light UI Launch Film",
+  "category": "data",
+  "categoryHe": "מידע ונתונים",
+  "categoryEn": "Info & data",
+  "use": "an app, SaaS or feature launch; a \"built with Claude\" reveal of a real site; a product or feature reveal where the interface is the hero",
+  "uses": [
+   "launch",
+   "feature",
+   "local"
+  ],
+  "useCases": [
+   "product / course / service launch",
+   "product or feature reveal",
+   "local business promo"
+  ],
+  "cut": "0–2 s the problem + slam · 2–5.5 s the change (one sort pass) · 5.5–7.5 s the helper lands on the result · 7.5–10 s the lockup (mark + name + line / URL) held ≥1.5 s",
+  "fonts": [
+   "Inter Tight 600 / Inter (UI)",
+   "Suez One (Hebrew caption)"
+  ],
+  "hasSample": true,
+  "sampleStatus": "lab",
+  "mode": [
+   "code"
+  ],
+  "difficulty": 3,
+  "template": "three",
+  "native": "16:9",
+  "formats": [
+   "16:9",
+   "9:16"
+  ],
+  "cost": "$0",
+  "time": "45–60 min",
+  "knobs": [
+   "palette",
+   "the",
+   "the",
+   "pace",
+   "aspect"
+  ],
+  "palette": [
+   "light monochrome product UI. Backdrop F2F2EF, window and cards FFFFFF, canvas F7F7F5, hairlines E5E5E1 / D6D6D1 at exactly 1 px, mute text 8B8B85 / 5F5F5A, ink "
+  ],
+  "spec": "references/styles/M-45-light-ui-launch.md",
+  "sample": "assets/styles/samples/M-45.jpg",
+  "prompt": "תשתמש בסקיל motion-studio בסגנון M-45 (Light UI Launch Film) מהקטלוג, עם התבנית three.\nפורמט: [16:9 או 9:16], [10–20] שניות, 30fps.\nלוק: light monochrome product UI. Backdrop F2F2EF, window and cards FFFFFF, canvas F7F7F5, hairlines E5E5E1 / D6D6D1 at exactly 1 px, mute text 8B8B85 / 5F5F5A, ink 0F0F0F. One accent (D97757 in the lab, or the brand's) used . פונטים: Inter Tight 600 / Inter (UI) · Suez One (Hebrew caption).\nתנועה: slam token = appears at 1.08, settles on a ζ 0.6 / 4 Hz spring, the camera kicks 2.5–4% on a ζ 0.6 / 3.5 Hz ring; cards fly in big staggered arcs column by column; the mascot hops with squash and stre. מצלמה: written as board scale (screen px per board px), never as distances picked by eye: distance = 2015 / scale at fov 30. Work at 1.4–2.4x so card titles land at 28. מעברים: the slam headline; the sort (cards fly to their stacks while the dot sweeps the relay line); the hand-off of the character from world space to screen space for .\nמבנה: 1) 0–4 s, the problem: the UI in a messy state (a pile of cards), the slam headline (\"is a pile.\") 2) 4–7 s, the ask: the prompt bar on the relay line, typed request, send 3) 7–12 s, the change: the sort, column by column, the dot sweeping the line 4) 12–15 s, the helper: the mascot hops past the line and lands on Done 5) 15–20 s, the lockup: the line glides in, the mascot lands on it, the dot writes the wordmark\nהנושא: [הנושא שלכם] — שימוש: [product / course / service launch / product or feature reveal / local business promo]. טענות רק מתוך [קובץ/קישור המקור].\nטיפוגרפיה עברית: כותרות רק ב-Suez One / Karantina / Secular One, טקסט משני ב-Rubik / Heebo / Alef, בלי Assistant; מספרים, מחירים ושעות כרצף LTR נפרד (129 ₪); הקומפוזיציה בנויה לקריאה מימין לשמאל.\nסיום: שכבה מעשית (תאריך / הצעה / קריאה לפעולה: [הפרטים שלכם]) שנשארת על המסך לפחות 1.5 שניות.\nסאונד: קריינות — none; מוזיקה — a synthesized 120 BPM bed (pad, soft kick); the hit replaces the kick on its beat, and card ticks at 12 per second carry; אפקטים — keys while typing, a send click, card ticks, snap and settle clicks, landing boops for the mascot, a resolve chord on th; מאסטר ל-‎-14 LUFS.\nכללים: דמויות מקוריות בלבד, כתוביות עברית RTL, דף פריימים וסמפל לאישור לפני רינדור מלא, ובדיקת תמלול של המיקס הסופי."
+ },
+ {
+  "id": "M-46",
+  "slug": "acid-showreel",
+  "nameHe": "שואוריל קוביות",
+  "nameEn": "Acid Showreel",
+  "category": "type",
+  "categoryHe": "מושן גרפיקס וטיפוגרפיה",
+  "categoryEn": "Motion graphics & type",
+  "use": "a \"what I/we can do\" reel, a studio or freelancer showreel, a product or brand teaser where the mascot or logo can be voxelised, a course or skill launch with six beats (\"six moves\", \"six features\")",
+  "uses": [
+   "launch",
+   "event",
+   "community"
+  ],
+  "useCases": [
+   "product / course / service launch",
+   "event or workshop promo",
+   "community call / join us"
+  ],
+  "cut": "",
+  "fonts": [
+   "Anton-style condensed display",
+   "Karantina 700 / Secular One (Hebrew)"
+  ],
+  "hasSample": true,
+  "sampleStatus": "lab",
+  "mode": [
+   "code"
+  ],
+  "difficulty": 3,
+  "template": "three",
+  "native": "16:9",
+  "formats": [
+   "16:9",
+   "9:16"
+  ],
+  "cost": "$0",
+  "time": "30–45 min",
+  "knobs": [
+   "palette",
+   "hero",
+   "copy",
+   "pace",
+   "secondary"
+  ],
+  "palette": [],
+  "spec": "references/styles/M-46-acid-showreel.md",
+  "sample": "assets/styles/samples/M-46.jpg",
+  "prompt": "תשתמש בסקיל motion-studio בסגנון M-46 (Acid Showreel) מהקטלוג, עם התבנית three.\nפורמט: [16:9 או 9:16], [10–20] שניות, 30fps.\nלוק: . פונטים: Anton-style condensed display · Karantina 700 / Secular One (Hebrew).\nתנועה: . מצלמה: . מעברים: .\nמבנה: 1) 0–1 s: ONE CUBE 2) 1–1.5 s: CUBE FIELD 3) 1.5–2 s: TYPE BANDS 4) 2–3 s: SPIRAL 5) 3–15 s: six cards × 2 s (one bar each): SQUASH & LAND, TWIST, BURST & RE-STACK, HIT THE BEAT, PRECISE SNAP, FINALE FLIP\nהנושא: [הנושא שלכם] — שימוש: [product / course / service launch / event or workshop promo / community call / join us]. טענות רק מתוך [קובץ/קישור המקור].\nטיפוגרפיה עברית: כותרות רק ב-Suez One / Karantina / Secular One, טקסט משני ב-Rubik / Heebo / Alef, בלי Assistant; מספרים, מחירים ושעות כרצף LTR נפרד (129 ₪); הקומפוזיציה בנויה לקריאה מימין לשמאל.\nסיום: שכבה מעשית (תאריך / הצעה / קריאה לפעולה: [הפרטים שלכם]) שנשארת על המסך לפחות 1.5 שניות.\nסאונד: קריינות — none; מוזיקה — 120 BPM minimal electronic, synthesized in code. Kick, clap on 2 and 4, 16th hats, a filtered saw bass sidechained to th; אפקטים — one hit per hero beat (land thuds, twist ratchet per row, burst crash and re-stack clicks per row group, beat boings, sn; מאסטר ל-‎-14 LUFS.\nכללים: דמויות מקוריות בלבד, כתוביות עברית RTL, דף פריימים וסמפל לאישור לפני רינדור מלא, ובדיקת תמלול של המיקס הסופי."
+ },
+ {
+  "id": "M-47",
+  "slug": "voxel-timeline",
+  "nameHe": "קמע על ציר הזמן",
+  "nameEn": "Voxel Mascot on a Timeline",
+  "category": "mat",
+  "categoryHe": "חומרים ותלת-ממד בקוד",
+  "categoryEn": "Materials & 3D in code",
+  "use": "lesson or explainer hook, product / course / service launch, product or feature reveal",
+  "uses": [
+   "lesson",
+   "launch",
+   "feature"
+  ],
+  "useCases": [
+   "lesson or explainer hook",
+   "product / course / service launch",
+   "product or feature reveal"
+  ],
+  "cut": "0–1.0 s lights click on (wide) · 1.0–6.0 s two hops with labels 01 and 02 · 6.0–8.0 s the flip along the arc (05) · 8.0–9.0 s landing, blink, snap off. Drop hops 3 and 4 and set LABEL_F/HOPS to match",
+  "fonts": [
+   "Geist Mono 500/400/700",
+   "Rubik 500/400 (Hebrew)"
+  ],
+  "hasSample": true,
+  "sampleStatus": "lab",
+  "mode": [
+   "code"
+  ],
+  "difficulty": 2,
+  "template": "three",
+  "native": "16:9",
+  "formats": [
+   "16:9",
+   "9:16"
+  ],
+  "cost": "$0",
+  "time": "60–90 min",
+  "knobs": [
+   "palette",
+   "the",
+   "pace",
+   "aspect"
+  ],
+  "palette": [
+   "a white miniature studio. Cyc F4F2EE, slab FBFAF8, timeline cells EFEEEA, ink 0F0F0F, hero D97757 (brand), one signal colour FF6A2B for keyframes, playhead and "
+  ],
+  "spec": "references/styles/M-47-voxel-timeline.md",
+  "sample": "assets/styles/samples/M-47.jpg",
+  "prompt": "תשתמש בסקיל motion-studio בסגנון M-47 (Voxel Mascot on a Timeline) מהקטלוג, עם התבנית three.\nפורמט: [16:9 או 9:16], [10–20] שניות, 30fps.\nלוק: a white miniature studio. Cyc F4F2EE, slab FBFAF8, timeline cells EFEEEA, ink 0F0F0F, hero D97757 (brand), one signal colour FF6A2B for keyframes, playhead and the lit checklist diamonds. פונטים: Geist Mono 500/400/700 · Rubik 500/400 (Hebrew).\nתנועה: every move written as frames and scales. Crouch 14 frames to 1.2x0.75 (anticipation), stretch 0.85x1.28 at takeoff, squash 1.25x0.7 on landing, spring back at damping 0.55 / 3.2 Hz, arms and legs on c. מצלמה: one continuous Hermite move: wide on the whole set while the lights click, a tracking medium for the hops (hero a third of frame height, kept right of the label. מעברים: none. The lights clicking on (3-frame flicker) and snapping off are the bookends; the checklist lights row by row.\nמבנה: 1) 0–62: three lights click on, the hero's eyes glance at each one (frame 0 is the composed lights-off set at ~70% grey) 2) 133–625: four hops diamond to diamond 3) 650–775: the dotted arc draws in (05 ARCS lights at 650), deep crouch, flip back to diamond 1 while the playhead rewinds under it 4) 775–875: settle, look to the lens, blink at 840\nהנושא: [הנושא שלכם] — שימוש: [lesson or explainer hook / product / course / service launch / product or feature reveal]. טענות רק מתוך [קובץ/קישור המקור].\nטיפוגרפיה עברית: כותרות רק ב-Suez One / Karantina / Secular One, טקסט משני ב-Rubik / Heebo / Alef, בלי Assistant; מספרים, מחירים ושעות כרצף LTR נפרד (129 ₪); הקומפוזיציה בנויה לקריאה מימין לשמאל.\nסיום: שכבה מעשית (תאריך / הצעה / קריאה לפעולה: [הפרטים שלכם]) שנשארת על המסך לפחות 1.5 שניות.\nסאונד: קריינות — none (or a short narrator line per principle, aligned to the label frames); מוזיקה — 144 BPM, F major, pad voices that follow each light's flicker, kick + bass on the beat and shaker 8ths from the first la; אפקטים — light clicks, rubber creak on each crouch, upward swish on takeoff, rubber squash on landing (pitched by the squash), a ; מאסטר ל-‎-14 LUFS.\nכללים: דמויות מקוריות בלבד, כתוביות עברית RTL, דף פריימים וסמפל לאישור לפני רינדור מלא, ובדיקת תמלול של המיקס הסופי."
+ },
+ {
+  "id": "M-48",
+  "slug": "studio-product",
+  "nameHe": "סרט מוצר בסטודיו",
+  "nameEn": "Studio Product Film (Day; Night = M-40)",
+  "category": "mat",
+  "categoryHe": "חומרים ותלת-ממד בקוד",
+  "categoryEn": "Materials & 3D in code",
+  "use": "product launch, product or feature reveal, e-commerce hero video, local business with a physical product ",
+  "uses": [
+   "launch",
+   "feature",
+   "local"
+  ],
+  "useCases": [
+   "product / course / service launch",
+   "product or feature reveal",
+   "local business promo"
+  ],
+  "cut": "0–1 s closed case + glint, lid springs open · 1–3 s buds rise, push-in · 3–5 s explode and hold · 5–6.5 s re-seat cascade and shut · 6.5–9.5 s lockup (name + ?sub= practical layer) held ≥2 s. Drop bar 2's float and halve the hold",
+  "fonts": [
+   "Inter 600",
+   "Suez One + Heebo (Hebrew)"
+  ],
+  "hasSample": true,
+  "sampleStatus": "lab",
+  "mode": [
+   "code"
+  ],
+  "difficulty": 3,
+  "template": "three",
+  "native": "16:9",
+  "formats": [
+   "16:9",
+   "9:16"
+  ],
+  "cost": "$0",
+  "time": "60–90 min",
+  "knobs": [
+   "name",
+   "palette",
+   "pace",
+   "aspect",
+   "product"
+  ],
+  "palette": [
+   "warm off-white seamless backdrop F0EDE8 (centre) to DEDAD3 (corners), dithered; satin ceramic F4F1EC; chrome; one accent on one surface only (the deck, D97757 b"
+  ],
+  "spec": "references/styles/M-48-studio-product.md",
+  "sample": "assets/styles/samples/M-48.jpg",
+  "prompt": "תשתמש בסקיל motion-studio בסגנון M-48 (Studio Product Film (Day; Night = M-40)) מהקטלוג, עם התבנית three.\nפורמט: [16:9 או 9:16], [10–20] שניות, 30fps.\nלוק: warm off-white seamless backdrop F0EDE8 (centre) to DEDAD3 (corners), dithered; satin ceramic F4F1EC; chrome; one accent on one surface only (the deck, D97757 by default); ink 1C1B1A; silicone tips E4E0DA. פונטים: Inter 600 · Suez One + Heebo (Hebrew).\nתנועה: springs as closed-form functions of t: lid 0.6 (about 10% overshoot), buds 0.7 with a 0.5 follow-through, exploded parts 0.65, seats with a 0.05 magnetic dip; anticipation (1.5 degree press, 2% squash. מצלמה: fov 30, never parked: a slow orbit (34 to 20 degrees), one push-in on ease-out-expo, a crane-out that leads the explode, a truck that puts the product on the le. מעברים: none: one continuous shot. The glint (a thin strip that exists only in reflections) is the punctuation: it crosses the front face on frame 0, the buds on 3.0, t.\nמבנה: 1) 0–1 s: the closed case, glint on its face, anticipation 2) 1.5–3.8 s: buds rise 4 frames apart, tilt and turn to camera 3) 4–6 s: exploded view (lid, buds, ring, tray, one per 4 frames), camera cranes out and up 4) 6–8 s: re-seat on 8ths (tray, ring, right bud, left bud), lid back on the hinge, falls and shuts on the bar (frame 480) 5) 8–12 s: truck to the left third, fourth glint, name lockup wiped on by the rule at 9.0, held to the end\nהנושא: [הנושא שלכם] — שימוש: [product / course / service launch / product or feature reveal / local business promo]. טענות רק מתוך [קובץ/קישור המקור].\nטיפוגרפיה עברית: כותרות רק ב-Suez One / Karantina / Secular One, טקסט משני ב-Rubik / Heebo / Alef, בלי Assistant; מספרים, מחירים ושעות כרצף LTR נפרד (129 ₪); הקומפוזיציה בנויה לקריאה מימין לשמאל.\nסיום: שכבה מעשית (תאריך / הצעה / קריאה לפעולה: [הפרטים שלכם]) שנשארת על המסך לפחות 1.5 שניות.\nסאונד: קריינות — none; מוזיקה — synthesized 120 BPM bed: kick on the bars, 8th hats, octave-up bass with a 60 ms attack, pad D, Bm, G, A, D, then pad on; אפקטים — lid snap (click + 880 Hz body), magnetic pops, push-in swell, four ascending explode pops (D, F#, A, D), tray clunk, rin; מאסטר ל-‎-14 LUFS.\nכללים: דמויות מקוריות בלבד, כתוביות עברית RTL, דף פריימים וסמפל לאישור לפני רינדור מלא, ובדיקת תמלול של המיקס הסופי."
+ },
+ {
+  "id": "M-49",
+  "slug": "swiss-dot",
+  "nameHe": "הנקודה השוויצרית",
+  "nameEn": "Swiss Dot Reel",
+  "category": "type",
+  "categoryHe": "מושן גרפיקס וטיפוגרפיה",
+  "categoryEn": "Motion graphics & type",
+  "use": "a \"three rules / three tips\" reel, a lesson hook that teaches one technique, a feature reveal with a number in it, a weekly reel with a stat",
+  "uses": [
+   "lesson",
+   "feature",
+   "weekly"
+  ],
+  "useCases": [
+   "lesson or explainer hook",
+   "product or feature reveal",
+   "weekly recurring reel"
+  ],
+  "cut": "0–1 s title with the dot · 1–7 s two rules × 3 s (one spring, one ease) · the inversion on 7 · 7.5–10 s the end line with the dot as the stop, held ≥1.5 s",
+  "fonts": [
+   "Space Mono 400/700 (labels)",
+   "Secular One (display)"
+  ],
+  "hasSample": true,
+  "sampleStatus": "lab",
+  "mode": [
+   "code"
+  ],
+  "difficulty": 2,
+  "template": "blank",
+  "native": "16:9",
+  "formats": [
+   "16:9",
+   "9:16"
+  ],
+  "cost": "$0",
+  "time": "30–45 min",
+  "knobs": [
+   "palette",
+   "the",
+   "pace",
+   "aspect",
+   "copy"
+  ],
+  "palette": [
+   "ivory ground F5F3EE (first two thirds), ink ground 111111 (after the inversion), the one dot E63B2E and nothing else red; secondary E8E4DD for grid dots on ink."
+  ],
+  "spec": "references/styles/M-49-swiss-dot.md",
+  "sample": "assets/styles/samples/M-49.jpg",
+  "prompt": "תשתמש בסקיל motion-studio בסגנון M-49 (Swiss Dot Reel) מהקטלוג, עם התבנית blank.\nפורמט: [16:9 או 9:16], [10–20] שניות, 30fps.\nלוק: ivory ground F5F3EE (first two thirds), ink ground 111111 (after the inversion), the one dot E63B2E and nothing else red; secondary E8E4DD for grid dots on ink. Greys only as ink/ivory alpha. Flat: no gradients, 3D or sh. פונטים: Space Mono 400/700 (labels) · Secular One (display).\nתנועה: exact curves with numbers on screen (easeOutCubic 0.4 s, spring ζ 0.4 2.5 Hz, hold + easeOutExpo F12 to F24). Rows rise in masks (outExpo 18 f, 5 f stagger) and leave up (inExpo 14 f). Dot hops: easeI. מצלמה: none, the grid is the camera (slow drift). State changes are hard. מעברים: the dot hop with motion blur; beads collapsing from the origin outward; the halftone wave.\nמבנה: 1) 0–1.0 s: kicker + title with the dot as its full stop (frame 0 finished) 2) three rules × ~3.2 s: head + sub on the right, the dot traces that rule's curve on the left 3) the inversion (halftone wave out of the dot) before the last rule 4) the signature line rises to the dot, which is already waiting as its full stop 5) the Sparta closer\nהנושא: [הנושא שלכם] — שימוש: [lesson or explainer hook / product or feature reveal / weekly recurring reel]. טענות רק מתוך [קובץ/קישור המקור].\nטיפוגרפיה עברית: כותרות רק ב-Suez One / Karantina / Secular One, טקסט משני ב-Rubik / Heebo / Alef, בלי Assistant; מספרים, מחירים ושעות כרצף LTR נפרד (129 ₪); הקומפוזיציה בנויה לקריאה מימין לשמאל.\nסיום: שכבה מעשית (תאריך / הצעה / קריאה לפעולה: [הפרטים שלכם]) שנשארת על המסך לפחות 1.5 שניות.\nסאונד: קריינות — none; מוזיקה — a soft dry knock on the beats; a low A minor pad from the inversion, resolving to A major on the last landing, gone befo; אפקטים — brand family only (tick, click, chime, whoosh, pop, bloom); a sine that follows each curve (330 Hz × 2^value); a tick pe; מאסטר ל-‎-14 LUFS.\nכללים: דמויות מקוריות בלבד, כתוביות עברית RTL, דף פריימים וסמפל לאישור לפני רינדור מלא, ובדיקת תמלול של המיקס הסופי."
+ },
+ {
+  "id": "M-51",
+  "slug": "zine-overlay",
+  "nameHe": "ריסו פופ על הקליפ",
+  "nameEn": "Zine Pop Overlay",
+  "category": "hybrid",
+  "categoryHe": "היברידי: וידאו AI ושכבות",
+  "categoryEn": "Hybrid: AI video + overlays",
+  "use": "turning a plain or \"AI-looking\" clip into a printed, hand-labelled music-video / zine piece: a product or character reveal, a course or event teaser, a launch reel, a meme-speed social cut",
+  "uses": [
+   "feature",
+   "event",
+   "launch"
+  ],
+  "useCases": [
+   "product or feature reveal",
+   "event or workshop promo",
+   "product / course / service launch"
+  ],
+  "cut": "0–1.5 s title + circle on the subject · 1.5–3.5 s name card slap + arrow · 3.5–5.5 s the big word + bracket · 5.5–7 s jam kick · 7–9.5 s end card with the stamp (held ≥ 2 s)",
+  "fonts": [
+   "Anton, Archivo Black, Space Mono",
+   "Karantina 700 + Rubik 500/700 (Hebrew)"
+  ],
+  "hasSample": true,
+  "sampleStatus": "lab",
+  "mode": [
+   "foot",
+   "vid"
+  ],
+  "difficulty": 2,
+  "template": "blank",
+  "native": "16:9",
+  "formats": [
+   "16:9",
+   "9:16"
+  ],
+  "cost": "$0 overlay",
+  "time": "20–40 min",
+  "knobs": [
+   "palette",
+   "separation",
+   "pace",
+   "aspect",
+   "density"
+  ],
+  "palette": [
+   "paper F2ECDF; ink A riso blue 3A4FA0; ink B fluoro pink FF4FA8. Sticker stock FBF8F0 plus one fluoro-yellow FFD23F name card. Nothing else"
+  ],
+  "spec": "references/styles/M-51-zine-overlay.md",
+  "sample": "assets/styles/samples/M-51.jpg",
+  "prompt": "תשתמש בסקיל motion-studio בסגנון M-51 (Zine Pop Overlay) מהקטלוג, עם התבנית blank.\nפורמט: [16:9 או 9:16], [10–20] שניות, 30fps.\nלוק: paper F2ECDF; ink A riso blue 3A4FA0; ink B fluoro pink FF4FA8. Sticker stock FBF8F0 plus one fluoro-yellow FFD23F name card. Nothing else. פונטים: Anton, Archivo Black, Space Mono · Karantina 700 + Rubik 500/700 (Hebrew).\nתנועה: the base clip's motion is the motion. Overlays only slap (closed-form spring: scale 1.18 → 1, rotation −6° → −2°, ~0.25 s), follow the tracked point, and write on (marker 0.35–0.45 s, then boil at 12 . מצלמה: the base clip's camera. Never add a second camera move on top. מעברים: hard type swaps on the base's camera moves; a misregistration \"jam\" kick (pink plate jumps 10 px and settles, damping 0.35, 7 Hz).\nמבנה: 1) Open on a finished print: big 2-word title + dated LIVE stamp + marker circle and tag on the tracked subject + subtitle chip 2) Name card slap (yellow sticker, Latin + Hebrew + role) with a marker arrow to the subject 3) The subject's beat: one huge word, a dimension bracket and a tag pinned to the subject 4) Jam kick: second display block + one serif lyric line + a live counter sticker on the subject 5) End card: 2-word title, circle on the subject, CTA stamp held ≥ 2 s\nהנושא: [הנושא שלכם] — שימוש: [product or feature reveal / event or workshop promo / product / course / service launch]. טענות רק מתוך [קובץ/קישור המקור].\nטיפוגרפיה עברית: כותרות רק ב-Suez One / Karantina / Secular One, טקסט משני ב-Rubik / Heebo / Alef, בלי Assistant; מספרים, מחירים ושעות כרצף LTR נפרד (129 ₪); הקומפוזיציה בנויה לקריאה מימין לשמאל.\nסיום: שכבה מעשית (תאריך / הצעה / קריאה לפעולה: [הפרטים שלכם]) שנשארת על המסך לפחות 1.5 שניות.\nסאונד: קריינות — none, or the clip's own song if it is a music video; מוזיקה — 120 BPM synth-pop (music.mjs --preset synthwave) with accents on the slaps and the jam, or your track; אפקטים — paper slap on every sticker, marker squeak on every write-on, a \"clack\" (tick + thud) on each jam kick, impacts on the b; מאסטר ל-‎-14 LUFS.\nכללים: דמויות מקוריות בלבד, כתוביות עברית RTL, דף פריימים וסמפל לאישור לפני רינדור מלא, ובדיקת תמלול של המיקס הסופי."
  }
 ]

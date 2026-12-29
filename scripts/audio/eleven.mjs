@@ -41,8 +41,12 @@ else if (a[0] === "music") {
   const secs = mergeShort(M.sections), tail = +opt("tail", 2); secs[secs.length - 1].to += tail;
   if (secs.length !== M.sections.length) console.log(`merged ${M.sections.length - secs.length} section(s) shorter than 3 s`);
   const style = M.style || TL.musicStyle || "epic cinematic anime trailer score, Japanese taiko drums, orchestral, instrumental, powerful low end";
-  const body = { model_id: model("music"), composition_plan: { positive_global_styles: style.split(", "), negative_global_styles: ["vocals", "lyrics", "pop", "EDM", "lo-fi"],
-    sections: secs.map((m) => ({ section_name: m.name, positive_local_styles: String(m.style || "").split(", ").filter(Boolean), negative_local_styles: ["vocals", "lyrics", "fade out"], duration_ms: Math.round((m.to - m.from) * 1000), lines: [] })) } };
+  // music_v2 / music_v2_5 take a plan of chunks (each 3-120 s; the first chunk's styles set the genre). music_v1 is removed on 31.01.2027.
+  const g = style.split(", ").filter(Boolean), neg = ["vocals", "lyrics", "singing", "fade out"];
+  const body = { model_id: model("music"), composition_plan: { chunks: secs.map((m, i) => ({
+    text: `[${m.name || `Part ${i + 1}`}]`, duration_ms: Math.round((m.to - m.from) * 1000),
+    positive_styles: [...(i === 0 ? g : []), ...String(m.style || "").split(", ").filter(Boolean), "instrumental", ...(i === 0 ? ["great production quality"] : [])],
+    negative_styles: neg })) } };
   const r = await fetch("https://api.elevenlabs.io/v1/music?output_format=mp3_44100_192", { method: "POST", headers: { "xi-api-key": KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) });
   if (!r.ok) { console.error("ERR", r.status, (await r.text()).slice(0, 600)); process.exit(1); }
   const o = path.resolve(path.dirname(path.resolve(a[1])), opt("out", M.file || "audio/music.mp3"));

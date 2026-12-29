@@ -229,7 +229,7 @@ The agent collects or makes the visuals the voiceover mentions: screen recording
 3. Generate a still first, then animate it into a short clip.
 4. Frame everything on backing cards so it reads over footage.
 
-**Stack:** Playwright · Nano Banana / gpt-image · Kling or Seedance via fal / Higgsfield
+**Stack:** Playwright · Nano Banana 3 / GPT Image 2.5 · Kling 4.5 or Seedance 2.6 via `scripts/video.mjs` (fal, Pika or Higgsfield)
 
 **Starter prompt:**
 ```
@@ -453,7 +453,7 @@ Image models draw what code can't (manga ink, painterly characters). Code does e
 3. Leave negative space in each frame for type.
 4. Code the motion layer: slams, slice wipes, halftone, flashes, shake.
 
-**Stack:** Nano Banana Pro / gpt-image · seek(t) page · GSAP
+**Stack:** Nano Banana 3 / GPT Image 2.5 · seek(t) page · GSAP
 
 **Starter prompt:**
 ```
@@ -480,7 +480,7 @@ Give a video model the first and last frame; it invents the motion between them.
 3. Re-encode all-intra (-g 1) so it seeks cleanly.
 4. Add a middle keyframe if the pose jumps.
 
-**Stack:** Kling (fal / Higgsfield) · ffmpeg
+**Stack:** Kling 4.5 (`scripts/video.mjs`: fal, Pika or Higgsfield) · ffmpeg
 
 **Starter prompt:**
 ```
