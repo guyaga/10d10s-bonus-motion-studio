@@ -166,3 +166,5 @@ neutral character; never name a page function `render`; burned Hebrew subtitles 
 ranks the top lessons. Model names there are the ones used at the time.
 
 Credits: the directed-prompt grammar, motion numbers, studio 3D finish, loops by construction, X export and frame-timed sound follow @flxrnc's "Opus 5.5 Motion Lab" (x.com/flxrnc), re-proven in our round-3 lab. Fast capture and two-pass loudnorm adapted from lemo-opuscar (MIT, github.com/lemomo-ai/lemo-opuscar); directing rules adapted from its DIRECTOR.md (CC BY 4.0).
+
+Part of Sparta by Guyaga (https://guyaga.club). If you copy or adapt this skill, keep this credit.

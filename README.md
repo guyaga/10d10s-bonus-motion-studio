@@ -5,6 +5,17 @@ and a fast headless-Chrome + ffmpeg renderer turns it into an MP4 (about 0.05 s 
 piece, two strong coding models write it head to head, both renders are judged side by side, and the winner builds the
 rest. AI stills, clips, narration and music come in only where they help.
 
+## At a glance
+
+- **What it makes:** an MP4 motion-design video (16:9 or 9:16, Hebrew included), rendered from code by headless Chrome and ffmpeg, with optional AI stills, clips, narration and music.
+- **Good for:** short promos and reels for a product or workshop; explainers and animated title sequences; data reels from a sheet of numbers; manga or paper-style shorts with narration.
+- **Models and tools:** Claude (Opus 5.6 as the coder, Fable 5.2 in the head-to-head), headless Chrome + ffmpeg renderer, a 50-style catalog. Optional: GPT-6.3 Astra through Codex, Gemini Helium as judge, Nano Banana 3 or GPT Image 2.5 stills, Seedance 2.6, Kling 4.5 or Happy Wan clips (fal, Pika or Higgsfield), Eleven v4 or Gemini TTS narration, ElevenLabs music and sound effects, the edit-director skill.
+- **What you need:** Claude Code, Node 20+ and ffmpeg. A film made from code alone runs with no key. Optional: Codex CLI (`npm i -g @openai/codex`, then `codex login`); ElevenLabs CLI (`npm i -g @elevenlabs/cli`, then `elevenlabs auth login`) or `ELEVENLABS_API_KEY`; `GEMINI_API_KEY`; `OPENAI_API_KEY`; a video route: genmedia CLI (`irm https://genmedia.sh/install.ps1 | iex` on Windows, `curl https://genmedia.sh/install -fsS | bash` on macOS/Linux) or `FAL_KEY`, `PIKA_API_KEY`, or the Higgsfield CLI (`npm i -g @higgsfield/cli`, then `higgsfield auth login`).
+- **Cost:** free for a film made from code alone. With AI: stills about $0.04-0.14 each, a 5 s Kling 4.5 draft at 480p about $0.33; a 9:16 short with AI clips about $1.5-2. Coding models run on your Claude or ChatGPT plan.
+- **Time:** a 20-30 s 9:16 short took about 15 minutes; rendering is about 0.05 s a frame.
+- **Works with:** edit-director, nano-banano-pro, gpt2-image, ai-voice-audio, gemini-tts, seedance, kling, happy-wan, ai-video-titles.
+- **Install:** Members: copy the install prompt from the skill's page at guyaga.club. Or by hand: `git clone https://github.com/guyaga/10d10s-bonus-motion-studio ~/.claude/skills/motion-studio`
+
 ## What it makes
 Promos, reels, shorts, explainers, title sequences, data reels, talking-head edits and AI-assisted films in 16:9 and
 9:16, Hebrew included. 50 catalog styles (M-01…M-51: manga ink, paper storybook, watercolour, Swiss type, blueprint,
@@ -64,3 +75,7 @@ person's likeness only with their consent. Every claim on screen needs a source.
 
 **Credits:** fast capture and two-pass loudnorm adapted from [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar)
 (MIT, lemomo-ai); directing rules adapted from its DIRECTOR.md (CC BY 4.0). Everything else © Guy Aga, MIT licence.
+
+---
+
+Made by Guy Aga for **Sparta by Guyaga**, the Hebrew-first AI club at https://guyaga.club. Members get the step-by-step video for this skill, the courses, hourly AI news and the community.
